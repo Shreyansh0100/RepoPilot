@@ -23,3 +23,7 @@ uv run pytest --cov=app --cov-report=term-missing
 ```
 
 LLM calls cost money. The demo is local CLI only; no unauthenticated paid model endpoint. Tool calling uses a static allowlisted catalog, not repository access. Token budgeting estimates text tokens, not exact provider overhead. Reserve additional space for output and message/schema overhead when choosing a budget. No LangGraph, repository cloning, RAG, database or frontend yet. Provider calls require live verification. Commit uv.lock after uv sync; CI currently resolves dependencies because no lockfile was generated here.
+
+## Phase 3 — Repository Intelligence
+
+See [Phase 3 guide](docs/phase-3.md) for local CLI usage, security boundaries and verification. The earlier statement about no repository cloning applies to Phase 2 only. The supplied lockfile is retained unchanged.
