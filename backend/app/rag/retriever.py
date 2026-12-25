@@ -1,5 +1,6 @@
 """Commit-scoped retrieval with exact cosine search and reciprocal rank fusion."""
 
+import os
 from bisect import bisect_left
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -32,6 +33,7 @@ class Retriever:
         max_chunks: int = 1500,
         memo=None,
         ordered=False,
+        enhanced: bool | None = None,
     ):
         self.commit = index.commit
         self.truncated = index.truncated
@@ -77,6 +79,12 @@ class Retriever:
                 break
         docs = [c.document() for c in self.chunks]
         self.sparse = SparseIndex(docs)
+        from app.rag.fields import FieldIndex
+
+        if enhanced is None:
+            enhanced = os.getenv("REPOPILOT_RETRIEVAL") == "v11"
+        self.enhanced = enhanced and not baseline
+        self.fields = FieldIndex(self.chunks, self.code.symbols) if self.enhanced else None
         self.encoder = encoder
         self.dense = encode(docs, encoder, cache) if encoder else []
 
@@ -103,6 +111,9 @@ class Retriever:
                 for rank, idx in enumerate(ranked, 1):
                     if channel[idx] > 0:
                         signals[idx][label] = 30 / (60 + rank)
+        if self.fields:
+            for i, value in self.fields.score(query).items():
+                signals[i]["field_bm25"] = value
         hits = []
         for i, values in enumerate(signals):
             if not values:

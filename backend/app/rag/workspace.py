@@ -111,6 +111,16 @@ def gather(repo, state, budget, encoder=None, cache: Path | None = None):
 
 
 def rank(index, issue, query, budget, encoder=None, cache=None, hits=0, files=0):
+    if index.enhanced:
+        from app.rag.fields import candidates
+
+        pool = candidates(index, issue, query)
+    else:
+        pool = legacy_candidates(index, issue, query)
+    return select(index, issue, pool, budget, encoder, cache, hits, files)
+
+
+def legacy_candidates(index, issue, query):
     pool = {}
     for text in (issue, query):
         for pos, hit in enumerate(index.search(text, 20)):
@@ -139,6 +149,10 @@ def rank(index, issue, query, budget, encoder=None, cache=None, hits=0, files=0)
                 math.log((1 + len(identifiers)) / counts[w]) for w in sorted(common)
             ) / math.sqrt(1 + len(names))
             pool[c] = pool.get(c, 0) + min(0.24, 0.022 * score)
+    return pool
+
+
+def select(index, issue, pool, budget, encoder, cache, hits, files):
     ranked = sorted(pool, key=pool.get, reverse=True)[:24]
     if encoder and ranked:
         vectors = encode(
@@ -156,7 +170,12 @@ def rank(index, issue, query, budget, encoder=None, cache=None, hits=0, files=0)
     neighbors = related(index, ranked[0]) if ranked and ranked[0].file_path.endswith(".py") else []
     evidence = []
     seen = set()
-    for c in [*ranked[:1], *neighbors[:1], *ranked[1:3], *neighbors[1:], *ranked[3:]]:
+    if index.enhanced:
+        # Preserve direct matches ahead of heuristic callers and imports.
+        order = [*ranked[:5], *neighbors[:1], *ranked[5:], *neighbors[1:]]
+    else:
+        order = [*ranked[:1], *neighbors[:1], *ranked[1:3], *neighbors[1:], *ranked[3:]]
+    for c in order:
         size = len(c.document().encode())
         if c in seen or size > budget:
             continue
@@ -169,6 +188,7 @@ def rank(index, issue, query, budget, encoder=None, cache=None, hits=0, files=0)
         "evidence": evidence,
         "partial_index": bool(index.truncated or index.skipped),
         "retrieval": {
+            "ranker": "v11" if index.enhanced else "v10",
             "files": files,
             "indexed_files": len({c.file_path for c in index.chunks}),
             "chunks": len(index.chunks),

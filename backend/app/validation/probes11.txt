@@ -1,0 +1,16 @@
+starlette starlette/responses.py
+delete_cookie|Remove a browser cookie from the response
+listen_for_disconnect|Wait for a disconnected client during streaming
+_parse_range_header|Read the HTTP byte range header for a file download
+set_stat_headers|Fill response headers using file metadata
+stream_response|Send the response body in chunks
+starlette starlette/requests.py
+cookie_parser|Turn the incoming cookie string into a dictionary
+body|Collect the request body from streamed bytes
+json|Decode the request body as JSON
+is_disconnected|Check whether the client has disconnected
+starlette starlette/datastructures.py
+replace_query_params|Replace URL query parameters
+starlette starlette/concurrency.py
+run_in_threadpool|Execute a blocking function in a worker thread
+iterate_in_threadpool|Consume a synchronous iterator asynchronously in a thread pool
