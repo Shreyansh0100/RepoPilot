@@ -190,6 +190,11 @@ def select(index, issue, pool, budget, encoder, cache, hits, files, query=""):
             order = [
                 *neighbors[:3], *graph.support, *ranked[:2], *neighbors[3:], *ranked[2:]
             ]
+    anchor = None
+    if getattr(index, "anchors", None) and graph.last["status"] == "inactive":
+        anchor = index.anchors.locate(issue)
+        if anchor:
+            order = [anchor.chunk, *order]
     for c in order:
         size = len(c.document().encode())
         if c in seen or size > budget:
@@ -204,6 +209,8 @@ def select(index, issue, pool, budget, encoder, cache, hits, files, query=""):
         "partial_index": bool(index.truncated or index.skipped),
         "retrieval": {
             "ranker": index.mode,
+            **({"anchor": {"kind": anchor.kind, "line": anchor.line,
+                           "file": anchor.chunk.file_path}} if anchor and anchor.chunk in seen else {}),
             **({"graph": graph.last} if graph else {}),
             **(index.hybrid.telemetry() if index.hybrid else {}),
             "files": files,

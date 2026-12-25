@@ -210,7 +210,8 @@ def measure(repo, questions, direct):
     return result
 
 
-def preserve(root, failed):
+def preserve(root, failed, modes=("v12", "v14")):
+    old, new = modes
     rows = []
     for project in sorted(PROJECTS):
         folder = root / ("click-8.2.1" if project == "click" else project)
@@ -247,7 +248,7 @@ def preserve(root, failed):
                         "line": lines[0],
                     }
                 )
-            for mode in ("v12", "v14"):
+            for mode in modes:
                 idx = Retriever(
                     repo,
                     mode=mode,
@@ -258,9 +259,9 @@ def preserve(root, failed):
                     row[mode] = evidence(idx, row["query"], direct)
                 del idx
             rows.extend(group)
-    if len(rows) != 110 or any(r["v12"] != r["v14"] for r in rows):
-        failed.append("Phase 12 evidence mismatch or missing questions")
-    print("Identical ranked evidence", sum(r["v12"] == r["v14"] for r in rows), "/", len(rows))
+    if len(rows) != 110 or any(r[old] != r[new] for r in rows):
+        failed.append("Prior evidence mismatch or missing questions")
+    print("Identical ranked evidence", sum(r[old] == r[new] for r in rows), "/", len(rows))
     return rows
 
 

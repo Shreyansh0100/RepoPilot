@@ -44,7 +44,7 @@ class Retriever:
         if mode is None:
             mode = ("v11" if enhanced else "v10") if enhanced is not None else os.getenv("REPOPILOT_RETRIEVAL", "v10")
         self.relations = None
-        if mode == "v14" and not baseline:
+        if mode in {"v14", "v15"} and not baseline:
             from app.rag.relationships import Relations
 
             self.relations = Relations(self.chunks)
@@ -92,15 +92,20 @@ class Retriever:
         self.sparse = SparseIndex(docs)
         from app.rag.fields import FieldIndex
 
-        enhanced = mode in {"v11", "v12", "v14"}
+        enhanced = mode in {"v11", "v12", "v14", "v15"}
         self.enhanced = enhanced and not baseline
         self.fields = FieldIndex(self.chunks, self.code.symbols) if self.enhanced else None
         self.mode = mode if self.enhanced else "v10"
         self.hybrid = None
-        if self.mode in {"v12", "v14"}:
+        if self.mode in {"v12", "v14", "v15"}:
             from app.rag.hybrid import HybridIndex
 
             self.hybrid = HybridIndex(self.chunks, self.code.symbols, semantic_cache)
+        self.anchors = None
+        if self.mode == "v15":
+            from app.rag.anchors import AnchorIndex
+
+            self.anchors = AnchorIndex(self.chunks, self.hybrid)
         self.encoder = encoder
         self.dense = encode(docs, encoder, cache) if encoder else []
 
@@ -112,6 +117,8 @@ class Retriever:
             hits = self.hybrid.rank(query, hits)
         if self.relations:
             hits = self.relations.boost(query, hits)
+        if self.anchors and self.relations.last["status"] == "inactive":
+            hits = self.anchors.promote(query, hits)
         return hits[:k]
 
     def search_legacy(self, query: str, k: int = 20) -> list[Hit]:

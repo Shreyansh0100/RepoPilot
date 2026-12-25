@@ -1,0 +1,32 @@
+{
+  "anyio": [
+    ["anyio/_core/_tasks.py","move_on_after","Stop waiting after a duration and continue quietly if the work took too long"],
+    ["anyio/_core/_tasks.py","current_effective_deadline","Which outer cancellation scope will expire first for the running coroutine?"],
+    ["anyio/_core/_eventloop.py","get_available_backends","List asynchronous runtimes that can actually be imported in this environment"],
+    ["anyio/_core/_sockets.py","convert_ipv6_sockaddr","Turn a four element network address into a host and port pair while preserving the zone"]
+  ],
+  "pluggy": [
+    ["pluggy/_manager.py","set_blocked","Prevent a plugin name from being registered again and remove an existing registration"],
+    ["pluggy/_manager.py","check_pending","Report hook implementations that have no matching specification unless the hook is optional"],
+    ["pluggy/_manager.py","load_setuptools_entrypoints","Discover plugins from installed distribution metadata for a given group"],
+    ["pluggy/_manager.py","subset_hook_caller","Run a hook while leaving out a selected collection of plugins"]
+  ],
+  "tenacity": [
+    ["tenacity/stop.py","stop_before_delay","Avoid starting another attempt if the upcoming sleep would exceed the time budget"],
+    ["tenacity/wait.py","wait_random_exponential","Choose a delay uniformly from a widening time window to avoid synchronized retries"],
+    ["tenacity/__init__.py","prepare_for_next_attempt","Clear the previous outcome and advance the attempt counter for another try"],
+    ["tenacity/__init__.py","reraise","Propagate the original exception from the final failed attempt"]
+  ],
+  "urllib3": [
+    ["urllib3/util/url.py","_remove_path_dot_segments","Collapse parent and current directory references in a URL path"],
+    ["urllib3/util/retry.py","parse_retry_after","Interpret a server retry instruction given as either seconds or an HTTP date"],
+    ["urllib3/util/timeout.py","read_timeout","Work out the remaining socket read budget after establishing a connection"],
+    ["urllib3/response.py","get_redirect_location","Return the destination header when an HTTP response redirects the client"]
+  ],
+  "uvicorn": [
+    ["uvicorn/importer.py","import_from_string","Resolve a module and a nested application attribute from a colon separated string"],
+    ["uvicorn/config.py","resolve_reload_patterns","Expand watch patterns into directories and remove nested duplicates"],
+    ["uvicorn/server.py","_wait_tasks_to_complete","During graceful shutdown wait for connections and background work to finish"],
+    ["uvicorn/logging.py","get_status_code","Format a numeric response status with its HTTP reason phrase for access logs"]
+  ]
+}

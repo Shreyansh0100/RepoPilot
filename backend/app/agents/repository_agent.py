@@ -16,6 +16,7 @@ def retrieve(state: WorkflowState, index: Retriever, budget: int) -> WorkflowSta
     targets = {h.chunk.file_path for h in issue if "path" in h.signals}
     hits.sort(
         key=lambda h: (
+            not ({"source_line", "diagnostic", "documentation"} & h.signals.keys()),
             not any(key.startswith("graph_") for key in h.signals),
             bool(targets) and h.chunk.file_path not in targets,
             not ("definition" in h.signals or "definition_words" in h.signals),
