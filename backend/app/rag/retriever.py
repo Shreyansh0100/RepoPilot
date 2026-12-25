@@ -41,6 +41,13 @@ class Retriever:
         self.truncated = index.truncated
         self.chunks: list[CodeChunk] = []
         self.skipped = 0
+        if mode is None:
+            mode = ("v11" if enhanced else "v10") if enhanced is not None else os.getenv("REPOPILOT_RETRIEVAL", "v10")
+        self.relations = None
+        if mode == "v14" and not baseline:
+            from app.rag.relationships import Relations
+
+            self.relations = Relations(self.chunks)
         chunker = CodeChunker()
         self.code = CodeSignals()
         self.baseline = baseline
@@ -65,6 +72,8 @@ class Retriever:
             chunks = (
                 memo.split(chunker, entry, text) if memo else chunker.chunk_file(entry.path, text)
             )
+            if self.relations and entry.path.endswith((".py", ".pyi")) and chunks:
+                self.relations.sources[entry.path] = text
             room = max_chunks - len(self.chunks)
             if not baseline:
                 table = definitions(entry.path, text)
@@ -83,14 +92,12 @@ class Retriever:
         self.sparse = SparseIndex(docs)
         from app.rag.fields import FieldIndex
 
-        if mode is None:
-            mode = ("v11" if enhanced else "v10") if enhanced is not None else os.getenv("REPOPILOT_RETRIEVAL", "v10")
-        enhanced = mode in {"v11", "v12"}
+        enhanced = mode in {"v11", "v12", "v14"}
         self.enhanced = enhanced and not baseline
         self.fields = FieldIndex(self.chunks, self.code.symbols) if self.enhanced else None
         self.mode = mode if self.enhanced else "v10"
         self.hybrid = None
-        if self.mode == "v12":
+        if self.mode in {"v12", "v14"}:
             from app.rag.hybrid import HybridIndex
 
             self.hybrid = HybridIndex(self.chunks, self.code.symbols, semantic_cache)
@@ -101,7 +108,11 @@ class Retriever:
         if not query.strip() or len(query) > 500 or not 1 <= k <= 20:
             raise ValidationError()
         hits = self.search_legacy(query, 40 if self.hybrid else k)
-        return self.hybrid.rank(query, hits)[:k] if self.hybrid else hits
+        if self.hybrid:
+            hits = self.hybrid.rank(query, hits)
+        if self.relations:
+            hits = self.relations.boost(query, hits)
+        return hits[:k]
 
     def search_legacy(self, query: str, k: int = 20) -> list[Hit]:
         if not query.strip() or len(query) > 500 or not 1 <= k <= 40:

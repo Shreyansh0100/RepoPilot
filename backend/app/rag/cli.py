@@ -59,6 +59,7 @@ def main() -> None:
                     search.hybrid and (search.hybrid.dense_queries or search.hybrid.cross_queries)
                 ) else "tfidf",
                 **(search.hybrid.telemetry() if search.hybrid else {}),
+                **({"graph": search.relations.last} if search.relations else {}),
                 "results": [{"id": i, **asdict(hit)} for i, hit in enumerate(hits, 1)],
             }
             if args.answer:
