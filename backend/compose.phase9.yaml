@@ -1,0 +1,25 @@
+services:
+  api9:
+    image: repopilot-api:9
+    restart: unless-stopped
+    read_only: true
+    user: "65534:65534"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 96
+    mem_limit: 512m
+    cpus: 1
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777"]
+    ports: ["127.0.0.1:8879:8000"]
+    environment:
+      RP7_DATABASE_URL: "postgresql://repopilot:${RP7_DB_PASSWORD:?missing password}@postgres:5432/repopilot"
+      RP7_REDIS_URL: "redis://:${RP7_CACHE_PASSWORD:?missing password}@redis:6379/0"
+      RP7_TOKEN: "${RP7_TOKEN:?missing history token}"
+      REPOPILOT_ALLOW_PAID: "0"
+      OPENAI_API_KEY: ""
+      APP_VERSION: "0.9.0"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy

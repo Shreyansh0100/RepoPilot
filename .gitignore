@@ -34,3 +34,9 @@ dist/
 # Local repository storage
 storage/
 workspaces/
+
+# Release archives and merge backups
+*.zip
+*.patch
+*.bak
+.repopilot-backups/

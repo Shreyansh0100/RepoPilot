@@ -1,0 +1,54 @@
+requests src/requests/utils.py
+super_len|How do we estimate the remaining bytes of a seekable stream?
+guess_filename|Where is a file name inferred from a file object?
+extract_zipped_paths|Read a path from inside a zip archive on disk
+atomic_open|Write a file with a temporary name and replace it safely
+parse_list_header|Parse an HTTP header with comma separated items
+parse_dict_header|Which parser returns key value pairs for header parameters?
+unquote_header_value|How are quotes removed around a header value?
+dict_from_cookiejar|Convert stored cookies into a dictionary
+add_dict_to_cookiejar|Insert a mapping into an existing cookie jar
+stream_decode_response_unicode|Decode the incremental response stream into unicode
+unquote_unreserved|Which URI characters can be safely unescaped?
+requote_uri|Correct invalid percent escape sequences in a URI
+address_in_network|Check if an IP belongs to a network
+dotted_netmask|Produce a dotted netmask given a bit count
+is_ipv4_address|Check the format of an IPv4 address
+is_valid_cidr|Validate the address and prefix of a CIDR block
+select_proxy|Choose a proxy based on the URL scheme and hostname
+default_user_agent|How is the default user agent string built?
+parse_header_links|Parse link relations returned in HTTP headers
+check_header_validity|Where are bad header values rejected?
+requests src/requests/models.py
+prepare_url|Prepare the URL and query parameters before sending
+prepare_auth|How is basic authentication added to a prepared request?
+prepare_cookies|Generate the outgoing Cookie header
+prepare_content_length|Calculate content length for a prepared payload
+raise_for_status|Convert failed HTTP status codes into exceptions
+apparent_encoding|Detect probable encoding of a response payload
+is_permanent_redirect|Classify a response as a permanent redirect
+flask src/flask/app.py
+get_send_file_max_age|Determine the cache duration of a static asset
+send_static_file|How does the application serve a static file?
+open_instance_resource|Open a file relative to the instance directory
+create_jinja_environment|Where does the template engine get initialized?
+create_url_adapter|Construct an adapter for URL matching
+update_template_context|Merge registered context processor values for templates
+make_shell_context|Build the default namespace for an interactive shell
+test_cli_runner|Create a CLI runner for application tests
+handle_http_exception|Find a handler for HTTP exceptions
+log_exception|Log unhandled exceptions during a request
+make_default_options_response|Generate automatic allowed methods for OPTIONS
+ensure_sync|Adapt an async view to a synchronous call
+preprocess_request|Run hooks before the view handles an incoming request
+do_teardown_request|Invoke registered teardown callbacks at request completion
+test_request_context|Create a request context for testing
+wsgi_app|Where is the WSGI callable for this application?
+fastapi fastapi/dependencies/utils.py
+ensure_multipart_is_installed|Check whether multipart form parsing is installed
+get_typed_signature|Read a callable signature with resolved annotations
+get_typed_return_annotation|Resolve forward references in a return annotation
+get_dependant|Build a dependency tree for an endpoint callable
+analyze_param|Classify endpoint parameters into dependency or field definitions
+request_params_to_args|Convert query and header fields into argument values
+request_body_to_args|Extract and validate arguments from request body fields

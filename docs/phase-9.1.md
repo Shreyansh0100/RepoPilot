@@ -1,0 +1,26 @@
+# RepoPilot 9.1 · Gemini and OpenAI
+
+Use the merge script from the extracted ZIP on a Phase 9 root. Run it with the root and --dry-run first. The real merge writes a sibling backup. It refuses edited targets and leaves unrelated files, personal settings and existing credentials alone. Keep the extracted ZIP folder and printed backup path. From the project root, preview reversal with python3 "$stage/merge_phase91.py" . --rollback "/path/to/backup" --dry-run and remove --dry-run to restore. If you started from this full ZIP, skip the merge.
+
+## First run
+
+Stop the previous Studio with Ctrl+C. Start Docker Desktop. Use the Phase 9 prerequisites (Git, uv, Python 3.12, Node 22.12+ and npm). From the project root run bash verify_phase91.sh --live-studio. The default without flags stops before live inference. --live runs live checks without opening Studio.
+
+1. Create or select a separate Free Tier project at https://aistudio.google.com/projects and create its API key at https://aistudio.google.com/apikey. Check https://aistudio.google.com/billing and https://aistudio.google.com/docs/pricing before sending anything. Do not activate billing. If your account, region or models lack free access, cancel. Only the account owner can confirm the tier. The confirmation is not a spending cap.
+2. The launcher runs the TypeScript build, Python lint and tests, PostgreSQL and Redis checks, a Docker sandbox and containerized API check, a four-repository public retrieval benchmark and scripted Docker replay. The OpenAI path uses simulated responses in tests. Any failure or skipped test stops verification.
+3. Type FREE only after verifying the project, then paste the key into the hidden Terminal prompt. The launcher disables OpenAI and tracing, ignores inherited provider keys and keeps the Gemini secret in this process. Never paste the key in chat, browser forms in RepoPilot, source files or shell commands. Google may use and review unpaid inputs and outputs. Send only public, non-sensitive material. Read https://aistudio.google.com/docs/terms.
+4. After success, Studio opens on localhost. New run → GitHub → Gemini → choose an example or enter a public URL and issue → consent → Start run. These are additional live requests. Gemini Studio uses static proposals without history, local repositories or Docker. The reviewed Docker job runs in Terminal. Keep the private Studio link private. Ctrl+C ends the session.
+5. Existing OpenAI users can still follow the separate Phase 9 paid setup and start_studio.sh. The original paid gate remains required. The Gemini launcher never activates it. Demo remains scripted.
+
+## Reading the results
+
+- PyPA sampleproject uses three hash-checked source and test files. An independent retrieval probe sends these chunks and a query to gemini-embedding-001 and checks the target is in the top three hybrid results. This does not measure a corpus-wide accuracy improvement. Agent retrieval retains the Phase 9 ranking algorithm.
+- Gemini 3.5 Flash-Lite plans, diagnoses, proposes edits, generates tests and reviews the proposal. The sample must fail before the fix, pass after it, pass its existing suite and pass a separate acceptance regression that also fails on the original. One repair is allowed. Model-generated code runs inside the Phase 9 sandbox. Never execute proposed patches directly.
+- Requests gets a static proposal for application/problem+json handling. The reviewer must approve and the edit must be confined to the target file. This does not prove runtime correctness. FastAPI and Flask participate in the retrieval benchmark only. The exercises are predefined enhancements, not autonomous fixes of arbitrary GitHub issues. No pushes, commits to upstream or PRs.
+- Inspect backend/storage/validation/gemini-*.json for the commit, mode, usage, diff, review, acceptance and execution results. Treat reports as private. A null estimated_usd means unpriced. The API does not confirm your billing tier. A failed report may be partial. The Studio history does not import CLI results.
+- At most ten chat attempts per workflow, including a possible transient retry, paced 13 seconds apart. The sample embedding probe normally makes two requests. Limits vary by project. On 429 the session stops sending Gemini requests. Check https://aistudio.google.com/rate-limit and wait for quota. On access errors check key restrictions and tier. Upstream drift, Docker errors, or a rejected proposal require inspection. Never enable billing to work around a failed check.
+- After fixing a problem, bash start_gemini.sh --only sample or bash start_gemini.sh --only requests repeats one live case. bash start_gemini.sh --only studio opens Studio without evaluating. None of these shortcuts certifies the full suite.
+
+## Code walkthrough
+
+Read backend/app/llm/factory.py for explicit selection, then llm/providers/gemini.py for SDK transport, schema validation, quotas and embeddings. Follow validation/gemini.py into validation/__main__.py for the same graph used by OpenAI. Review studio/server.py with frontend/src/main.tsx for server-side consent enforcement and UI controls. In backend/tests/test_gemini.py the real SDK is exercised with intercepted HTTP traffic. These simulations are repeatable and distinct from Google inference.

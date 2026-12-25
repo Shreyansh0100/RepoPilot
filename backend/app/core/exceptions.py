@@ -8,6 +8,9 @@ class RepoPilotError(Exception):
     public_message = "An internal error occurred"
 
 
+# from here subclasses
+
+
 class ConfigurationError(RepoPilotError):
     code = "CONFIGURATION_ERROR"
     status = 503

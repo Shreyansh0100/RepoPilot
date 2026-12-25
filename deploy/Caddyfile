@@ -1,0 +1,6 @@
+{$RP10_DOMAIN} {
+  header Strict-Transport-Security "max-age=86400"
+  reverse_proxy studio:8000 {
+    flush_interval -1
+  }
+}

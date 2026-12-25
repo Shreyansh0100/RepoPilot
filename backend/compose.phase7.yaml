@@ -1,0 +1,31 @@
+name: repopilot-phase7
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: repopilot
+      POSTGRES_DB: repopilot
+      POSTGRES_PASSWORD: ${RP7_DB_PASSWORD:?Run init first}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - phase7db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "repopilot", "-d", "repopilot"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    environment:
+      REDISCLI_AUTH: ${RP7_CACHE_PASSWORD:?Run init first}
+    command: ["redis-server", "--requirepass", "${RP7_CACHE_PASSWORD:?Run init first}", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "127.0.0.1:56379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+volumes:
+  phase7db:

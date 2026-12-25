@@ -1,14 +1,54 @@
-name: Backend CI
-on: [push, pull_request]
+name: RepoPilot release checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "20 4 * * 1"
+permissions:
+  contents: read
+concurrency:
+  group: repopilot-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  checks:
+  integration:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
+    timeout-minutes: 35
+    env:
+      REPOPILOT_ALLOW_PAID: "0"
+      LANGSMITH_TRACING: "false"
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - run: uv sync
-      - run: uv run ruff check .
-      - run: uv run pytest -q
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Test application, build image and check local services
+        run: bash verify_phase9.sh
+      - name: Check current upstream repositories
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        working-directory: backend
+        run: |
+          uv run --locked python -m app.rag.benchmark all --strict
+          uv run --locked python -m app.validation.replay
+      - name: Upload benchmark report
+        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-artifact@v4
+        with:
+          name: retrieval-report
+          path: backend/storage/retrieval/*.json
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Export release image for manual deployment
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: docker save repopilot-api:9 | gzip > "$RUNNER_TEMP/repopilot-api.tar.gz"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        with:
+          name: repopilot-api
+          path: ${{ runner.temp }}/repopilot-api.tar.gz
+          retention-days: 3
