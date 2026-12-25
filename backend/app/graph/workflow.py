@@ -56,7 +56,7 @@ def build_workflow(
                 gather, repo, state, min(budget, 16000), **search_options
             )
         index = await asyncio.to_thread(Retriever, repo)
-        return repository_agent.retrieve(state, index, min(budget, 16000))
+        return await asyncio.to_thread(repository_agent.retrieve, state, index, min(budget, 16000))
 
     async def test(state: WorkflowState) -> WorkflowState:
         return await testing_agent.check(state, provider, repo, runner)

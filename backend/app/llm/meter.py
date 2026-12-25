@@ -28,6 +28,7 @@ class Meter:
     def __init__(self, model: str, limit: int):
         self.model = model
         self.limit = limit
+        self.stop_after_tokens = 0
         self.calls: list[dict] = []
 
     def start(self, name: str) -> dict:
@@ -36,6 +37,16 @@ class Meter:
                 "CALL_LIMIT",
                 "The structured request limit was reached. Review usage before retrying.",
             )
+        if self.stop_after_tokens and self.calls:
+            if any(not r["reported"] for r in self.calls):
+                raise LiveError(
+                    "USAGE_UNKNOWN", "Missing provider usage. Check budget before retrying."
+                )
+            if (
+                sum(r["input_tokens"] + r["output_tokens"] for r in self.calls)
+                >= self.stop_after_tokens
+            ):
+                raise LiveError("TOKEN_LIMIT", "Workflow token threshold reached.")
         row = {"stage": name, "reported": False, "status": "pending"}
         self.calls.append(row)
         return row

@@ -1,8 +1,10 @@
 """Single-process Studio limits, safe event summaries and stream ownership."""
 
 import asyncio
+import hashlib
 import json
 import logging
+import re
 from collections import Counter, deque
 from contextlib import suppress
 from time import monotonic
@@ -12,7 +14,9 @@ from fastapi import HTTPException
 from fastapi.responses import JSONResponse, StreamingResponse
 
 from app.core.exceptions import RepoPilotError
+from app.studio.operations import CURRENT, Operations
 
+SEND_TIMEOUT = 15
 MAX_BODY = 16384
 RUN_TIMEOUT = 300
 LOG = logging.getLogger("repopilot.studio")
@@ -74,15 +78,31 @@ class Runtime:
 
     def __init__(self):
         self.busy = False
+        self.ops = Operations()
+        self.keys = {}
         self.starts = deque()
         self.counts = Counter()
         self.recent = deque(maxlen=20)
 
     def snapshot(self):
-        return {"active": self.busy, "counts": dict(self.counts), "recent": list(self.recent)}
+        return {
+            "operations": self.ops.snapshot(),
+            "active": self.busy,
+            "counts": dict(self.counts),
+            "recent": list(self.recent),
+        }
 
-    def admit(self):
+    def admit(self, key=None):
         now = monotonic()
+        self.keys = {digest: expiry for digest, expiry in self.keys.items() if expiry > now}
+        digest = None
+        if key is not None:
+            if not re.fullmatch(r"[A-Za-z0-9._:-]{8,128}", key):
+                raise HTTPException(400, "Invalid idempotency key.")
+            digest = hashlib.sha256(key.encode()).digest()
+            if digest in self.keys:
+                self.counts["duplicate"] += 1
+                raise HTTPException(409, "Run key already accepted. Check run status.")
         while self.starts and self.starts[0] <= now - 60:
             self.starts.popleft()
         if self.busy:
@@ -93,20 +113,24 @@ class Runtime:
             raise HTTPException(
                 429, "Run limit reached. Retry in one minute.", headers={"Retry-After": "60"}
             )
+        if digest:
+            self.keys[digest] = now + 600
         self.starts.append(now)
         self.busy = True
         self.counts["started"] += 1
 
-    def response(self, job, execute, local):
-        self.admit()
+    def response(self, job, execute, local, key=None):
+        self.admit(key)
         trace = uuid4().hex
         started = monotonic()
         steps = []
-        queue = asyncio.Queue()  # Workflow event count is bounded by the graph repair budget.
+        queue = asyncio.Queue(maxsize=66)
         outcome = "cancelled"
 
         def push(event):
             nonlocal outcome
+            if queue.qsize() >= 64 or len(steps) >= 64:
+                raise asyncio.QueueFull
             if event["type"] == "step":
                 steps.append({k: event[k] for k in ("agent", "ms", "outcome")})
             if event["type"] == "done":
@@ -115,21 +139,31 @@ class Runtime:
 
         async def work():
             nonlocal outcome
+            token = CURRENT.set(self.ops)
             try:
                 async with asyncio.timeout(RUN_TIMEOUT):
                     await execute(job, local, push)
+                    if outcome == "cancelled":
+                        outcome = "failed"
+                        push({"type": "error", "message": "Workflow ended without a result."})
+            except asyncio.QueueFull:
+                outcome = "overflow"
+                queue.put_nowait({"type": "error", "message": "Stream event limit reached."})
             except TimeoutError:
                 outcome = "timeout"
-                push({"type": "error", "message": "Workflow timed out. Try a smaller repository."})
+                queue.put_nowait(
+                    {"type": "error", "message": "Workflow timed out. Try a smaller repository."}
+                )
             except RepoPilotError as exc:
                 outcome = "failed"
-                push({"type": "error", "message": exc.public_message})
+                queue.put_nowait({"type": "error", "message": exc.public_message})
             except Exception:  # noqa: BLE001 - keep exception details off the stream
                 outcome = "failed"
-                push(
+                queue.put_nowait(
                     {"type": "error", "message": "Workflow stopped. Check Git and local services."}
                 )
             finally:
+                CURRENT.reset(token)
                 queue.put_nowait(None)
 
         async def stream():
@@ -154,7 +188,16 @@ class Runtime:
         class OwnedStream(StreamingResponse):
             async def __call__(self, scope, receive, send):
                 try:
-                    await super().__call__(scope, receive, send)
+
+                    async def bounded_send(message):
+                        try:
+                            async with asyncio.timeout(SEND_TIMEOUT):
+                                await send(message)
+                        except TimeoutError:
+                            runtime.counts["slow_send"] += 1
+                            raise
+
+                    await super().__call__(scope, receive, bounded_send)
                 finally:
                     try:
                         await self.body_iterator.aclose()
@@ -167,6 +210,7 @@ class Runtime:
                             "ms": round(1000 * (monotonic() - started)),
                             "steps": steps,
                         }
+                        runtime.ops.record(item)
                         runtime.recent.appendleft(item)
                         LOG.info(
                             json.dumps(

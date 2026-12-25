@@ -32,6 +32,7 @@ from app.sandbox.docker import DockerRunner
 from app.studio.demo import ISSUE, Example, fixture
 from app.studio.github import issue as public_issue
 from app.studio.github import patch_text
+from app.studio.operations import CURRENT, Guarded
 from app.studio.runtime import BodyLimit, Runtime
 from app.validation.__main__ import acceptance, doctor
 from app.validation.cases import CASES
@@ -90,6 +91,9 @@ async def execute(job: Job, local: Path, send):
             else str(repo.resolve())
         )
         provider = Example() if demo else create_provider(settings, job.provider)
+        controls = CURRENT.get()
+        if controls is not None and not demo:
+            provider = Guarded(provider, selected(job.provider), controls)
         folder = Path(__file__).resolve().parents[2] / "storage" / "phase10"
         if google:
             scope = scope_for("gemini:" + scope)
@@ -196,6 +200,15 @@ def create_studio(local: Path, key: str, port: int = 8765, *, hosted: str = "") 
 
     router = APIRouter(prefix="/studio-api", dependencies=[Depends(auth)])
 
+    @router.get("/live")
+    async def live():
+        return {"status": "live"}
+
+    @router.get("/ready")
+    async def ready():
+        data = await runtime.ops.readiness()
+        return JSONResponse(data, status_code=503 if data["status"] == "not_ready" else 200)
+
     @router.get("/metrics")
     async def metrics():
         return runtime.snapshot()
@@ -251,7 +264,7 @@ def create_studio(local: Path, key: str, port: int = 8765, *, hosted: str = "") 
         return await public_issue(url)
 
     @router.post("/run")
-    async def run(job: Job):
+    async def run(job: Job, idempotency_key: str | None = Header(None)):
         if hosted and (
             job.sandbox
             or job.source == "local"
@@ -282,7 +295,7 @@ def create_studio(local: Path, key: str, port: int = 8765, *, hosted: str = "") 
                 raise HTTPException(400, "Live access, an issue and explicit consent are required.")
             if job.source == "github":
                 github_url(job.url)
-        return runtime.response(job, execute, local)
+        return runtime.response(job, execute, local, idempotency_key)
 
     app.include_router(router)
     if DIST.is_dir():
