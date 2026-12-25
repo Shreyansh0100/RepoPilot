@@ -32,6 +32,7 @@ def main() -> None:
     parser.add_argument(
         "--cache", type=Path, help="Trusted private SQLite path for document vectors"
     )
+    parser.add_argument("--local-cache", type=Path, help="Private local-model vector cache")
     parser.add_argument(
         "--answer",
         action="store_true",
@@ -46,15 +47,18 @@ def main() -> None:
         with TemporaryDirectory(prefix="repopilot-") as temp:
             repo = clone(args.github, Path(temp)) if args.github else args.local
             encoder = create_encoder(get_settings()) if args.semantic else None
-            search = Retriever(RepositoryIndex(repo), encoder, args.cache)
+            search = Retriever(RepositoryIndex(repo), encoder, args.cache, semantic_cache=args.local_cache)
             hits = search.search(args.question, args.k)
             output: dict = {
                 "commit": search.commit,
                 "truncated": search.truncated,
                 "skipped": search.skipped,
                 "chunks": len(search.chunks),
-                "ranking": "code-aware-v1",
-                "mode": "hybrid" if encoder else "tfidf",
+                "ranking": "code-aware-v1" if search.mode == "v10" else search.mode,
+                "mode": "hybrid" if encoder or (
+                    search.hybrid and (search.hybrid.dense_queries or search.hybrid.cross_queries)
+                ) else "tfidf",
+                **(search.hybrid.telemetry() if search.hybrid else {}),
                 "results": [{"id": i, **asdict(hit)} for i, hit in enumerate(hits, 1)],
             }
             if args.answer:

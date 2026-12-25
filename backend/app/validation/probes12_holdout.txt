@@ -1,0 +1,16 @@
+httpx httpx/_models.py
+_parse_content_type_charset|Read the encoding declared in the media type of a response
+_obfuscate_sensitive_headers|Mask confidential values before displaying HTTP headers
+_get_content_decoder|Select the decompression mechanism from response headers
+raise_for_status|Turn an unsuccessful HTTP status into an exception
+extract_cookies|Store response cookies in the client's jar
+httpx httpx/_urls.py
+copy_merge_params|Produce a new URL with combined query string arguments
+join|Resolve a relative address against a base address
+httpx httpx/_utils.py
+peek_filelike_length|Determine the size of an open stream without consuming its contents
+get_environment_proxies|Discover proxy settings from operating environment variables
+primitive_value_to_str|Convert basic scalar values to their query string representation
+httpx httpx/_multipart.py
+_guess_content_type|Determine the media type when only an uploaded filename is available
+get_multipart_boundary_from_content_type|Extract the form separator from a media type header

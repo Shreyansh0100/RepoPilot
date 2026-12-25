@@ -1,0 +1,15 @@
+click src/click/core.py
+find_root|Locate the outermost ancestor context in the command hierarchy
+find_object|Walk parent contexts to locate an object of a particular type
+call_on_close|Register a callable to be executed when the context is closed
+command_path|Compute the complete invocation name including parent commands
+get_help_option_names|Determine available aliases for displaying command help
+click src/click/utils.py
+get_app_dir|Determine the configuration folder appropriate for the operating system
+format_filename|Make a filesystem name safe for displaying to a user
+make_default_short_help|Construct a compact summary from a long help description
+click src/click/termui.py
+unstyle|Strip ANSI styling sequences from terminal text
+confirm|Read an affirmative or negative reply from the user
+pause|Wait for a key before proceeding in an interactive terminal
+echo_via_pager|Display potentially lengthy output using a terminal pager

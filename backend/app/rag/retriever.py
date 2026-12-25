@@ -34,6 +34,8 @@ class Retriever:
         memo=None,
         ordered=False,
         enhanced: bool | None = None,
+        mode: str | None = None,
+        semantic_cache: Path | None = None,
     ):
         self.commit = index.commit
         self.truncated = index.truncated
@@ -81,15 +83,28 @@ class Retriever:
         self.sparse = SparseIndex(docs)
         from app.rag.fields import FieldIndex
 
-        if enhanced is None:
-            enhanced = os.getenv("REPOPILOT_RETRIEVAL") == "v11"
+        if mode is None:
+            mode = ("v11" if enhanced else "v10") if enhanced is not None else os.getenv("REPOPILOT_RETRIEVAL", "v10")
+        enhanced = mode in {"v11", "v12"}
         self.enhanced = enhanced and not baseline
         self.fields = FieldIndex(self.chunks, self.code.symbols) if self.enhanced else None
+        self.mode = mode if self.enhanced else "v10"
+        self.hybrid = None
+        if self.mode == "v12":
+            from app.rag.hybrid import HybridIndex
+
+            self.hybrid = HybridIndex(self.chunks, self.code.symbols, semantic_cache)
         self.encoder = encoder
         self.dense = encode(docs, encoder, cache) if encoder else []
 
     def search(self, query: str, k: int = 5) -> list[Hit]:
         if not query.strip() or len(query) > 500 or not 1 <= k <= 20:
+            raise ValidationError()
+        hits = self.search_legacy(query, 40 if self.hybrid else k)
+        return self.hybrid.rank(query, hits)[:k] if self.hybrid else hits
+
+    def search_legacy(self, query: str, k: int = 20) -> list[Hit]:
+        if not query.strip() or len(query) > 500 or not 1 <= k <= 40:
             raise ValidationError()
         lexical = self.sparse.scores(query)
         signals = (

@@ -102,7 +102,8 @@ def gather(repo, state, budget, encoder=None, cache: Path | None = None):
         cache.mkdir(mode=0o700, parents=True, exist_ok=True)
     with closing(sqlite3.connect(cache / "chunks.db" if cache else ":memory:")) as db:
         memo = ChunkCache(db)
-        index = Retriever(view, max_bytes=8_000_000, max_chunks=6000, memo=memo, ordered=True)
+        index = Retriever(view, max_bytes=8_000_000, max_chunks=6000, memo=memo, ordered=True,
+                          semantic_cache=cache / "local-vectors.db" if cache else None)
         db.execute(
             "DELETE FROM chunks WHERE k IN (SELECT k FROM chunks ORDER BY touched DESC LIMIT -1 OFFSET 6000)"
         )
@@ -111,7 +112,11 @@ def gather(repo, state, budget, encoder=None, cache: Path | None = None):
 
 
 def rank(index, issue, query, budget, encoder=None, cache=None, hits=0, files=0):
-    if index.enhanced:
+    if index.hybrid:
+        from app.rag.hybrid import candidates
+
+        pool = candidates(index, issue, query)
+    elif index.enhanced:
         from app.rag.fields import candidates
 
         pool = candidates(index, issue, query)
@@ -188,12 +193,15 @@ def select(index, issue, pool, budget, encoder, cache, hits, files):
         "evidence": evidence,
         "partial_index": bool(index.truncated or index.skipped),
         "retrieval": {
-            "ranker": "v11" if index.enhanced else "v10",
+            "ranker": index.mode,
+            **(index.hybrid.telemetry() if index.hybrid else {}),
             "files": files,
             "indexed_files": len({c.file_path for c in index.chunks}),
             "chunks": len(index.chunks),
             "cache_hits": hits,
-            "mode": "hybrid" if encoder else "lexical",
+            "mode": "hybrid" if encoder or (
+                index.hybrid and (index.hybrid.dense_queries or index.hybrid.cross_queries)
+            ) else "lexical",
             "embedding_requests": getattr(encoder, "requests", 0),
             "related": sorted({c.file_path for c in neighbors if c in seen}),
         },
