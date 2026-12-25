@@ -2,7 +2,7 @@
 
 - [ ] Select a license if open-source reuse is intended.
 - [ ] Run locked backend tests and Ruff; build the frontend.
-- [ ] Run `bash verify_phase10.sh` and `bash deploy/build.sh`.
+- [ ] Run `bash verify.sh --full` and `bash deploy/build.sh`.
 - [ ] Record the 50-query report with commit IDs and recall; do not tune on the holdout.
 - [ ] Record separate live Gemini outcomes, latency and request counts if enabled.
 - [ ] Inspect staged files and full Git history for secrets before publishing.

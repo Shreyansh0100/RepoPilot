@@ -67,7 +67,7 @@ def evaluate(which, enhanced=False):
                 continue
             sandbox = name == "sample"
             if sandbox and not doctor()["sandbox_image"]:
-                raise SystemExit("Docker sandbox missing. Run verify_phase9.sh --github.")
+                raise SystemExit("Docker sandbox missing. Run verify.sh --github.")
             print("Cloning", case.repo, flush=True)
             with TemporaryDirectory(prefix="pilot91-") as folder:
                 repo = RepositoryIndex(clone(case.repo, Path(folder)))

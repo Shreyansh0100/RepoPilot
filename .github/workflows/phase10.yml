@@ -17,7 +17,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
-      - run: bash verify_phase10.sh
+      - run: bash verify.sh --full
       - run: bash deploy/build.sh
       - run: docker run --rm --entrypoint python repopilot-studio:10 -c 'from app.studio.hosted import application; from app.studio.server import DIST; assert (DIST/"index.html").is_file()'
       - uses: actions/upload-artifact@v4

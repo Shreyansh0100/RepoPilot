@@ -28,7 +28,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Test application, build image and check local services
-        run: bash verify_phase9.sh
+        run: bash verify.sh
       - name: Check current upstream repositories
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         working-directory: backend

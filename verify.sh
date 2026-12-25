@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
-# One strict release check. This process never opts into paid inference.
+# Unified offline and public-repository verification. No live provider requests.
 set -euo pipefail
 cd "$(dirname "$0")"
-export REPOPILOT_ALLOW_PAID=0 OPENAI_API_KEY="" LANGSMITH_TRACING=false LANGCHAIN_TRACING_V2=false
-unset LANGCHAIN_API_KEY LANGSMITH_API_KEY OPENAI_ADMIN_KEY
+unset GOOGLE_API_KEY GOOGLE_GEMINI_BASE_URL GOOGLE_GENAI_USE_VERTEXAI GOOGLE_GENAI_USE_ENTERPRISE GEMINI_API_KEY LANGCHAIN_API_KEY LANGSMITH_API_KEY OPENAI_ADMIN_KEY
+export REPOPILOT_PROVIDER=openai REPOPILOT_ALLOW_PAID=0 OPENAI_API_KEY="" LANGSMITH_TRACING=false LANGCHAIN_TRACING_V2=false
 case "${1:-}" in
-  --github|"") ;;
-  *) echo "Usage: bash verify_phase9.sh [--github]"; exit 2 ;;
+  --github|--full|"") ;;
+  -h|--help)
+    printf '%s\n' 'Usage: bash verify.sh [--github|--full]' \
+      'Default: local frontend, backend, Docker, storage and API checks.' \
+      '--github: also benchmark public repositories and replay the reviewed sample.' \
+      '--full: also validate hosted Compose and run 50 additional retrieval probes.' \
+      'All modes keep paid inference disabled; no live model or deployment.'
+    exit 0 ;;
+  *) echo "Usage: bash verify.sh [--github|--full]"; exit 2 ;;
 esac
 for tool in docker git python3 uv node npm; do
   command -v "$tool" >/dev/null || { echo "Missing $tool"; exit 1; }
@@ -50,11 +57,24 @@ uv run --locked python -m app.memory.verify
 echo "5/6  Build and smoke-test the containerized read-only history API"
 bash build_api9.sh
 "${stack[@]}" run --rm -T --no-deps api9 python -m app.validation.smoke
-if [ "${1:-}" = "--github" ]; then
+if [ "${1:-}" = "--github" ] || [ "${1:-}" = "--full" ]; then
   echo "6/6  Live public GitHub retrieval and scripted PyPA Docker replay"
   uv run --locked python -m app.rag.benchmark all --strict
   uv run --locked python -m app.validation.replay
 else
   echo "6/6  Offline retrieval fixtures passed with pytest. Public GitHub checks omitted."
 fi
-echo "Phase 9 verification passed. Paid inference disabled."
+cd ..
+if [ "${1:-}" = "--full" ]; then
+  echo "Hosted Compose · validating configuration with dummy credentials"
+  (
+    export RP10_DOMAIN=example.invalid RP10_CLIENT_ID=fixture RP10_CLIENT_SECRET=fixture RP10_GITHUB_ID=1
+    export DB_SECRET=fixture CACHE_SECRET=fixture HISTORY_SECRET=fixture
+    empty="$scratch/empty.env"
+    : > "$empty"
+    docker compose --env-file "$empty" -f deploy/compose.yaml config --quiet
+  )
+  echo "Retrieval · running 50 additional public retrieval probes without model requests"
+  (cd backend && uv run --locked python -m app.validation.holdout)
+fi
+echo "Verification passed. Paid inference disabled."

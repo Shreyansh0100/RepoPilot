@@ -4,14 +4,14 @@ RepoPilot is a local, single-user workspace for investigating code changes. It r
 
 **Release scope:** local testing and single-operator HTTPS hosting. Hosted mode supports scripted demos and optional static public-repository Gemini analysis; it does not execute repository tests. See [deployment instructions](deploy/README.md).
 
-**Start here** · [Setup and operations](docs/phase-9.md) · [Demo and interview guide](docs/demo-and-interview.md) · [Retrieval methodology](docs/phase-8.6.md)
+**Start here** · [Setup and operations](docs/operations.md) · [Demo and interview guide](docs/demo-and-interview.md) · [Retrieval methodology](docs/history/phase-8.6.md)
 
 ## Try it without OpenAI credits
 
 On macOS or Linux install Git, Python 3.12, uv, Node 22.12+ with npm and Docker with Compose. Start Docker. From the project root run
 
 ```bash
-bash verify_phase9.sh --github
+bash verify.sh --github
 REPOPILOT_ALLOW_PAID=0 bash start_studio.sh
 ```
 
@@ -52,7 +52,7 @@ The diagram shows the logical flow. The supervisor selects each next node. Unsup
 | SDK tests | Structured response parsing through a loopback mock, with fake credentials |
 | Live model evaluation | Separate, optional and disabled by default |
 
-The [recorded Phase 8.6 experiment](docs/phase-8.6-results.json) used four source distributions in local snapshots. Top-1 definition retrieval rose from 3/24 to 20/24. The 18 development queries informed ranking choices. Only 2/6 additional plain-English queries ranked first. The small sample and repository limits constrain generalization. Run the benchmark to obtain current results.
+The [recorded Phase 8.6 experiment](docs/history/phase-8.6-results.json) used four source distributions in local snapshots. Top-1 definition retrieval rose from 3/24 to 20/24. The 18 development queries informed ranking choices. Only 2/6 additional plain-English queries ranked first. The small sample and repository limits constrain generalization. Run the benchmark to obtain current results.
 
 ## Project map
 
@@ -69,7 +69,7 @@ Treat repositories and model output as untrusted. Use Docker execution only for 
 
 ## Evaluation and limitations
 
-Run `bash verify_phase10.sh` for the current release gates, including 50 additional offline retrieval queries. Reports are written under `backend/storage/validation/`. Retrieval recall measures evidence ranking, not issue resolution. Scripted demos and mock-provider tests are not live-model success measurements. No general autonomous issue-resolution rate is claimed. The hosted service is owner-only; recruiters cannot sign in unless the operator changes the deployment policy.
+Run `bash verify.sh --full` for the current release gates, including 50 additional offline retrieval queries. Reports are written under `backend/storage/validation/`. Retrieval recall measures evidence ranking, not issue resolution. Scripted demos and mock-provider tests are not live-model success measurements. No general autonomous issue-resolution rate is claimed. The hosted service is owner-only; recruiters cannot sign in unless the operator changes the deployment policy.
 
 ## License
 

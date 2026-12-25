@@ -82,7 +82,7 @@ async def execute(job: Job, local: Path, send):
             ):
                 raise LiveError("UPSTREAM", "Reviewed files changed. Docker was not started.")
             if not (await asyncio.to_thread(doctor))["sandbox_image"]:
-                raise LiveError("DOCKER", "Start Docker and run verify_phase10.sh first.")
+                raise LiveError("DOCKER", "Start Docker and run verify.sh --full first.")
             idx.files = {p: idx.files[p] for p in REVIEWED}
         scope = scope_for(
             job.url.rstrip("/").removesuffix(".git").lower()
