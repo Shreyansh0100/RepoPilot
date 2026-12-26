@@ -1,190 +1,101 @@
 # RepoPilot
 
-**A Python debugging assistant for developers who know where a bug might be.**
+**A debugging assistant for Python developers who can point to a suspected bug.** Give RepoPilot a public GitHub repository, a file, a function or line range, and the behavior you expect. It inspects the code, checks whether the location fits the issue, and proposes a patch and a regression test for review.
 
-Give RepoPilot a public GitHub repository, a Python file, a function or line range, and the expected behavior. In [Targeted Python repair](docs/targeted-repair.md), the LangGraph workflow checks the selection against related source, proposes a scoped diff and drafts a regression test. If it identifies a different likely location, it asks for confirmation before proposing a change there.
-
-[Try the scripted walkthrough](https://repopilot.indonesiacentral.cloudapp.azure.com/showcase) · [Targeted repair guide and test results](docs/targeted-repair.md)
-
-Hosted Studio proposes changes for human review. Local Docker checks can compare the original and patched code on supported examples. A suggested location can be wrong, and passing a test only covers the behavior it checks.
-
-[Watch the Studio demo](docs/portfolio/media/studio-demo.gif) · [Run locally](#quick-start) · [Architecture](#system-architecture) · [Results and limitations](#evaluation) · [GitHub Actions](https://github.com/Shreyansh0100/RepoPilot/actions)
-
-**Stack** — Python, FastAPI, LangGraph, React, TypeScript, PostgreSQL, Redis and Docker. The hosted configuration targets Azure K3s.
-
-## Inside an investigation
-
-- **Find the code.** Search committed files or let the experimental [Python investigator](docs/investigation.md) follow symbols and callers. Gemini selects evidence IDs and line ranges. Python extracts the quoted lines from the snapshot.
-- **Inspect the decision.** Studio separates retrieved excerpts from citations. Matching a quote verifies where it came from. A reviewer still checks whether it supports the explanation.
-- **Challenge the patch.** Compare the failing baseline with the candidate and inspect [a case where independent acceptance blocks a fix](docs/agent-recovery.md). The developer controls whether to apply the patch.
-
-The [hosted walkthrough](docs/release-22.md) uses a fixed example. The interactive investigator and Docker execution run locally. [System design](docs/portfolio/system-design.md) · [Verification rules](docs/verification.md)
-
-## Studio
+[Watch the demo](docs/portfolio/media/studio-demo.gif) · [Open the scripted walkthrough](https://repopilot.indonesiacentral.cloudapp.azure.com/showcase) · [Run locally](#quick-start) · [See the evidence](#evaluation) · [CI](https://github.com/Shreyansh0100/RepoPilot/actions)
 
 <!-- PORTFOLIO_MEDIA_START -->
-![RepoPilot Studio: agent workflow, candidate diff and run summary](docs/portfolio/media/studio-overview.png)
+![RepoPilot Studio showing the agent workflow, a proposed diff and regression results](docs/portfolio/media/studio-overview.png)
 
-_Scripted local demonstration with Docker regression results._
-
-[Animated walkthrough (GIF)](docs/portfolio/media/studio-demo.gif) · [Source evidence](docs/portfolio/media/studio-evidence.png) · [Regression view](docs/portfolio/media/studio-tests.png) · [Agent activity](docs/portfolio/media/studio-activity.png)
-
-The GIF sequences genuine Studio captures. See the [demo guide](docs/portfolio/demo.md) to reproduce it.
+*Studio running a scripted local example. The [screenshots and demo guide](docs/portfolio/demo.md) are available even when the Azure VM is offline.*
 <!-- PORTFOLIO_MEDIA_END -->
 
-## What it does
+## One repair, end to end
 
-| Capability | Implementation |
-| --- | --- |
-| Repository intelligence | Read immutable Git objects, index source files and Python definitions, and return evidence with file paths and line ranges. |
-| Code retrieval | Definition-aware lexical ranking, issue-focused acquisition, related-file heuristics and optional Gemini embedding reranking. |
-| Agent orchestration | Six specialist agents, a stateful supervisor, validated structured outputs and bounded repair loops. |
-| Change validation | Exact source-substring checks, cited edits, Python syntax validation, baseline/candidate regression testing and optional repository tests. |
-| Memory and observability | PostgreSQL run history and verified path lessons, versioned Redis event caching, SQLite caches for eligible retrieval and unfinished stages, streamed agent traces and usage telemetry. |
-| Human review | Side-by-side or unified diffs, evidence, testing status and downloadable eligible patches; no automatic branch creation, push or pull request. |
+A session stays valid at the exact instant it should expire. In **Targeted Python repair**, select the function responsible for expiration and describe the boundary condition. Here is the change from one live exercise.
 
-## System architecture
-
-```mermaid
-flowchart TD
-    UI["React / TypeScript Studio"]
-    AUTH["Local bearer key • or hosted OAuth + HTTPS"]
-    API["FastAPI • streamed run API"]
-    G["LangGraph • supervisor + six agents"]
-    R["Repository index • code retrieval"]
-    GIT["Pinned Git commit"]
-    M["Provider interface • Scripted / OpenAI / Gemini"]
-    T["Docker Python sandbox • local only"]
-    S["PostgreSQL • runs + verified lessons"]
-    C["Redis • event cache"]
-    Q["SQLite • eligible retrieval / resume cache"]
-
-    UI --> AUTH --> API --> G
-    G <--> R
-    GIT --> R
-    G <--> M
-    G -->|Optional local test| T
-    G <--> S
-    S <--> C
-    R <--> Q
-
-    classDef entry fill:#172554,stroke:#60a5fa,color:#eff6ff;
-    classDef control fill:#312e81,stroke:#a78bfa,color:#f5f3ff;
-    classDef storage fill:#164e63,stroke:#67e8f9,color:#ecfeff;
-    class UI,AUTH,API entry;
-    class G,R,M,T control;
-    class GIT,S,C,Q storage;
+```diff
+ def active(now, expiry):
+-    return now <= expiry
++    return now < expiry
 ```
 
-Local Studio can execute reviewed Python code in a resource-limited sandbox. RepoPilot also has a single-operator hosted deployment on an Azure VM using K3s (the latest rollout is not part of the local verification). Its hosted configuration uses GitHub OAuth and HTTPS, permits scripted demos and optional static public-repository Gemini analysis, and deliberately does not expose Docker execution or local repository access.
+An independently written test checked the session before, at and after expiry. It failed on the original and passed on the proposed version in Docker.
 
-## Multi-agent workflow
+1. **Check the location.** RepoPilot pins a Git commit, resolves the selection with Python’s syntax tree and retrieves related code within a bounded search. A model must support its location decision with a quote from the supplied source.
+2. **Keep the developer in control.** If another location looks more likely, Studio shows the evidence and asks for confirmation. A changed revision stops that retry. When the evidence is insufficient, the workflow can stop without a patch.
+3. **Constrain the edit.** Python checks that each replacement matches unique text inside the selected excerpt and that the resulting file parses. The developer decides whether to apply the diff.
+4. **Distinguish proposals from executed fixes.** Hosted Studio displays proposals. Supported local exercises can run regression tests against both versions in Docker. A passing test covers only the behavior it checks.
 
-```mermaid
-flowchart TD
-    P["1. Planner"] --> R["2. Repository"]
-    R -->|Source evidence| I["3. Investigator"]
-    I -->|Supported diagnosis| S["4. Solution"]
-    S --> T["5. Testing"]
-    T -->|Valid proposal| V["6. Reviewer"]
-    V -->|Approved| O["Proposal ready for human review"]
-    T -->|Correctable failure| B{"Repair budget left?"}
-    V -->|Rejected| B
-    B -->|Yes| S
-    B -->|No| H["Needs human review"]
-    R -->|No evidence| X["Stop with reason"]
-    I -->|Unsupported| X
-    classDef agent fill:#312e81,stroke:#a78bfa,color:#f5f3ff;
-    classDef pass fill:#064e3b,stroke:#34d399,color:#ecfdf5;
-    classDef stop fill:#78350f,stroke:#fbbf24,color:#fffbeb;
-    class P,R,I,S,T,V agent;
-    class O pass;
-    class B,H,X stop;
-```
-
-The diagram is the logical progression. Every worker actually returns to the supervisor, which uses the shared workflow state to choose the next node. Each run can request at most three repairs; exhausted budgets and errors terminate instead of looping indefinitely.
-
-## Evaluation
-
-The offline experiment asks whether a plain-English question returns a labeled Python definition. It compares two search tools inside the optional investigator on the **same 32 questions across four pinned packages**. A hit must cover the target file and line.
-
-| Measure | Lexical fallback | Definition index |
-| --- | ---: | ---: |
-| Correct first result | 7/32 | 11/32 |
-| Correct result in the top five | 14/32 | 20/32 |
-| Mean reciprocal rank at eight | 0.3060 | 0.4357 |
-| Median cold lookup on the original test host | 167 ms | 256 ms |
-
-The index gained seven top-five hits and lost one. Five gains came from charset-normalizer. Twelve targets still missed the top five. The questions were written with source knowledge and now serve as regression tests. These numbers measure source lookup only. [Method and per-package results](docs/evaluation-21.md) · [Raw ranks](docs/portfolio/phase21-results.json)
-
-**Live investigation.** In one LangChain Core trial, Gemini located and cited the definition of `trim_messages`. Earlier attempts encountered a provider error and rejected citations. This is a debugging example. There is no measured live repair success rate.
-
-**Repair checks.** In ten scripted runs across five cases and two retrieval paths, eight proposals passed and two deliberately incomplete fixes went to human review. Scripts supply the proposed edits, so this tests verification and control flow. [Recovery fixtures](docs/agent-recovery.md)
-
-**Why keep a lexical default?** In a separate 18-question developer trial on packaging, redis-py and Pydantic, adding GrepAI via MCP left top-five hits unchanged at 4/18 on both direct and workspace paths. This observation comes from local run logs. The raw transfer reports are outside this repository. [Semantic search](docs/grepai.md) · [Graph retrieval](docs/graph-retrieval.md) · [Earlier ranking comparisons](docs/prose.md) · [Release audit](docs/release-audit.md)
+[Targeted repair guide](docs/targeted-repair.md) · [Verification rules](docs/verification.md) · [Example of a rejected patch](docs/agent-recovery.md)
 
 ## Quick start
 
-Requirements: Git, Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js 22.12+ with npm and Docker with Compose for integration tests.
-
-From the repository root:
+For the scripted demo, install Git, Python 3.12, [uv](https://docs.astral.sh/uv/) and Node.js 22.12+ with npm. No model key is required.
 
 ```bash
-# Interactive scripted demo; no model account or API key required.
+git clone https://github.com/Shreyansh0100/RepoPilot.git
+cd RepoPilot
 REPOPILOT_ALLOW_PAID=0 bash start_studio.sh
 ```
 
-Open the private loopback URL printed by the launcher (do not share its session key). The launcher builds the frontend when necessary and can use already-configured local storage. For the reproducible full system setup, start Docker and run verification before launching Studio.
+Open the private loopback URL printed by the launcher. Keep its session key private. Docker with Compose is required for the full local integration setup.
 
-```bash
-# Focused development checks, then optional ranking comparisons
-bash scripts/check_retrieval.sh quick
-bash scripts/check_retrieval.sh release
+| Mode | What to expect |
+| --- | --- |
+| [Public walkthrough](https://repopilot.indonesiacentral.cloudapp.azure.com/showcase) | A fixed example that illustrates the workflow. |
+| [Local Gemini session](docs/targeted-repair.md) | Choose GitHub and Gemini, enable targeted repair, then enter a Python path, selection and issue. Public excerpts go to Google with your consent. Check billing and quota before use. |
+| [Hosted Studio](https://repopilot.indonesiacentral.cloudapp.azure.com/) | Single-operator GitHub sign-in. A configured Gemini session can analyze public code. Docker and local repository access stay disabled. |
 
-# Local integration checks
-bash verify.sh
+For local integration checks, run `bash verify.sh`. The [release checklist](docs/release-checklist.md) covers broader checks and operating requirements.
 
-# Include GitHub retrieval and scripted replay
-bash verify.sh --github
+## Evaluation
 
-# All release checks, including 50-query diagnostics and hosted Compose validation
-bash verify.sh --full
+| Check | Observed result | What it measures |
+| --- | --- | --- |
+| Local automated suite | 475 passed, zero skipped | Software behavior and integration, including storage and sandbox checks |
+| Live Gemini repairs | 3 of 5 attempted exercises passed independent tests. Two stopped with HTTP 503 before a patch. Five more were unattempted. | Small synthetic functions with the location supplied |
+| [Scripted workflows](docs/agent-recovery.md) | 8 accepted, 2 deliberately incomplete fixes sent for review | Control flow and rejection behavior with supplied proposals |
+| [Source lookup](docs/evaluation-21.md) | 20/32 definitions in the top five with the definition index, compared with 14/32 using lexical fallback | Retrieval on four pinned packages, separate from repair quality |
+
+The live sample is too small to estimate general repair accuracy. A valid quote can still support a mistaken diagnosis. Related code may lie outside the search budget, and human review remains necessary.
+
+**Why ask for a location?** In an earlier 18-question trial on packaging, redis-py and Pydantic, adding GrepAI over MCP left top-five hits at 4/18 on both search paths. Asking developers to identify a suspect function makes the editable scope explicit while keeping automated search available for cross-checks. [Retrieval tradeoffs](docs/grepai.md) · [Recorded lookup results](docs/portfolio/phase21-results.json)
+
+## System architecture
+
+React and TypeScript stream progress from FastAPI. A LangGraph supervisor routes shared state between six specialist agents. Targeted repair allows up to two repair retries. PostgreSQL stores run history, Redis caches events, and SQLite supports local caches.
+
+```mermaid
+flowchart TD
+    UI[Studio] --> API[FastAPI]
+    API --> G[LangGraph supervisor]
+    G --> P[Planner and repository agents]
+    P --> I[Investigator]
+    I -->|Supported location| S[Solution agent]
+    I -->|Different location or uncertainty| H[Human review]
+    S --> T[Testing agent]
+    T -->|Supported local runs| D[Docker sandbox]
+    T --> R[Reviewer]
+    D --> R
+    R -->|Revision requested within budget| S
+    R -->|Proposal or stop reason| H
 ```
 
-Verification downloads locked dependencies and container images and may fetch public repositories. Paid inference remains disabled. Optional real-model execution requires configured credentials and explicit consent; no provider tier or cost is guaranteed.
+The diagram shows the logical sequence. Workers return to the supervisor between steps. The Azure deployment uses K3s, GitHub OAuth and HTTPS. The local sandbox is intended for reviewed code.
 
-## Repository layout
+[Architecture notes](docs/portfolio/system-design.md) · [Operations](docs/operations.md) · [Hosting](deploy/README.md) · [Optional investigator](docs/investigation.md) · [Development history](docs/history/README.md)
 
-```text
-backend/
-  app/agents/       Specialist agents and supervisor
-  app/graph/        LangGraph state and orchestration
-  app/repository/   Git acquisition and immutable indexing
-  app/rag/          Parsing, ranking, evidence and embedding adapters
-  app/llm/          Provider interfaces, budgets and structured outputs
-  app/sandbox/      Local baseline/candidate execution
-  app/memory/       Durable history and cache-backed recall
-  app/studio/       Local and hosted API
-  app/validation/   Reproducible checks and optional model exercises
-  tests/            Automated tests
-  sandbox_image/    Resource-limited local Python worker
-frontend/           React / TypeScript Studio with Vite
-deploy/             Single-operator container hosting configuration
-docs/               Operations, design and historical experiments
-verify.sh           Unified verification entry point
-start_studio.sh     Local Studio launcher
-```
+## Source map
 
-## Engineering boundaries
-
-- Only supported, cited changes are proposed; the source checkout is not automatically modified.
-- Python repository execution is local-only and should be used only for reviewed code. Docker resource limits are not a multi-tenant security guarantee.
-- Hosted access is single-operator, not a public autonomous coding service.
-- Retrieval is bounded and may miss relevant code. Live-model success rates, costs and large-scale load are unproven by the reported tests.
-- Paid OpenAI inference requires explicit process-level opt-in. Optional Gemini runs have separate consent and request controls.
-
-[Operations](docs/operations.md) · [Hosting](deploy/README.md) · [Release checklist](docs/release-checklist.md) · [Development history](docs/history/README.md)
+| Directory | Responsibility |
+| --- | --- |
+| `backend/app/agents` and `backend/app/graph` | Planning, routing, review and retries |
+| `backend/app/repository`, `backend/app/investigation` and `backend/app/rag` | Git snapshots, location checks and retrieval |
+| `backend/app/sandbox` and `backend/app/validation` | Local execution and evaluation |
+| `backend/app/studio` and `frontend/src` | Streaming API and review interface |
+| `backend/tests` | Automated checks |
 
 ## License
 
-No open-source license has been selected. Source visibility does not grant an open-source license; third-party components retain their respective licenses.
+No open-source license has been selected. Third-party components retain their respective licenses.
