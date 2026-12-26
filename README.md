@@ -8,13 +8,13 @@ Built with Python, FastAPI, LangGraph, React, TypeScript, PostgreSQL, Redis and 
 
 [GitHub Actions](https://github.com/Shreyansh0100/RepoPilot/actions) · [Quick start](#quick-start) · [Architecture](#system-architecture) · [Evaluation](#evaluation) · [System design](docs/portfolio/system-design.md) · [Demo guide](docs/portfolio/demo.md)
 
-## At a glance
+## What to look for
 
-| 185 automated tests passed | 83.3% Recall@1 | 44% Recall@1 |
-| :---: | :---: | :---: |
-| No skips; frontend, backend, storage and Docker checks passed | 24-query development-heavy retrieval benchmark, up from 8.3% | Separate 50-query public-code diagnostic |
+- **Trace a decision.** Inspect the source lines behind a diagnosis, then review the patch and test results in Studio.
+- **Compare retrieval paths.** The default is v10. Opt-in v15 combines code search, Python relationships and explicit source references. Neural reranking requires separate local models.
+- **Challenge a repair.** The opt-in recovery workflow can revise a weak test separately from a patch. Independent checks can still block a plausible change.
 
-**Verified locally:** a scripted repair replay failed on the original code, passed on the candidate, passed the repository test and passed an independent acceptance check — with zero live model calls. These measurements do not establish general autonomous bug-fixing accuracy.
+[Retrieval experiments](docs/retrieval-evaluation.md) · [Graph traversal](docs/graph-retrieval.md) · [Recovery cases](docs/agent-recovery.md) · [Azure K3s release guide](docs/release-17.md)
 
 ## Studio
 
@@ -42,18 +42,18 @@ The GIF sequences genuine Studio captures. See the [demo guide](docs/portfolio/d
 ## System architecture
 
 ```mermaid
-flowchart LR
+flowchart TD
     UI["React / TypeScript Studio"]
-    AUTH["Local bearer key<br/>or hosted OAuth + HTTPS"]
-    API["FastAPI<br/>streamed run API"]
-    G["LangGraph<br/>supervisor + six agents"]
-    R["Repository index<br/>code retrieval"]
+    AUTH["Local bearer key • or hosted OAuth + HTTPS"]
+    API["FastAPI • streamed run API"]
+    G["LangGraph • supervisor + six agents"]
+    R["Repository index • code retrieval"]
     GIT["Pinned Git commit"]
-    M["Provider interface<br/>Scripted / OpenAI / Gemini"]
-    T["Docker Python sandbox<br/>local only"]
-    S["PostgreSQL<br/>runs + verified lessons"]
-    C["Redis<br/>event cache"]
-    Q["SQLite<br/>eligible retrieval / resume cache"]
+    M["Provider interface • Scripted / OpenAI / Gemini"]
+    T["Docker Python sandbox • local only"]
+    S["PostgreSQL • runs + verified lessons"]
+    C["Redis • event cache"]
+    Q["SQLite • eligible retrieval / resume cache"]
 
     UI --> AUTH --> API --> G
     G <--> R
@@ -102,38 +102,18 @@ The diagram is the logical progression. Every worker actually returns to the sup
 
 ## Evaluation
 
-### Retrieval: 24 public-repository queries
+**Finding the right source.** A paired evaluation used 132 questions across locked snapshots of AnyIO, Pluggy, Tenacity, urllib3 and Uvicorn. A hit means the first chunk includes the target line. Direct search and agent workspace selection use the same questions.
 
-Post-cleanup verification on PyPA sampleproject, Requests, FastAPI and Flask (25 December 2026):
-
-| Metric | Baseline | Improved |
+| First-ranked hits | v14 | v15 |
 | --- | ---: | ---: |
-| Recall@1 | 8.33% | **83.33%** |
-| Recall@3 | 33.33% | **83.33%** |
-| Recall@5 | 41.67% | **87.50%** |
-| MRR@20 | 0.2374 | **0.8417** |
+| Direct search | 79/132 | 118/132 |
+| Agent workspace | 74/132 | 115/132 |
+| Direct search on human descriptions only | 9/20 | 9/20 |
+| Workspace on human descriptions only | 6/20 | 6/20 |
 
-The 18 development queries informed the ranking changes. Their top-1 recall rose from 1/18 to 18/18; the six descriptive queries rose from 1/6 to 2/6. This is a small, development-heavy benchmark, not an independent generalization estimate.
+Tracebacks accounted for 30 additional first-place hits on each route. The gains demonstrate source localization when users supply precise clues. The human-description subset showed no improvement. These snapshots are now regression fixtures. See the [evaluation protocol](docs/retrieval-evaluation.md) and [earlier benchmarks](docs/portfolio/evaluation.md).
 
-### Additional retrieval diagnostic: 50 public-code probes
-
-| Recall@1 | Recall@3 | Recall@5 | Recall@10 |
-| ---: | ---: | ---: | ---: |
-| 44% | 50% | 58% | 66% |
-
-These probes evaluate definition-line retrieval, not resolved issues. The probe set has informed ranking development, so it is not claimed as an untouched holdout. All figures above are from model-free retrieval. See [evaluation methodology and reproducibility](docs/portfolio/evaluation.md).
-
-### Verified repair replay
-
-| Check | Observed result |
-| --- | --- |
-| Generated regression against reviewed original snapshot | Failed (expected) |
-| Same regression against patched candidate | Passed |
-| Repository test on candidate | Passed |
-| Independent acceptance | Original failed; candidate passed |
-| Live model requests | 0 (scripted provider) |
-
-Mock-provider tests and the scripted replay demonstrate orchestration, validation and reproducibility. They do not establish live OpenAI/Gemini accuracy.
+**Checking proposed fixes.** Five scripted scenarios exercise both retrieval paths. The expected outcomes are eight accepted repairs and two deliberate rejections where a proposed fix misses a boundary case. This tests workflow behavior with zero model calls. Live model repair accuracy remains unmeasured.
 
 ## Quick start
 

@@ -77,6 +77,8 @@ def application():
             return deny
         if request.method not in {"GET", "HEAD"} and request.headers.get("origin") != origin:
             return deny
+        if path in {"/login", "/oauth/callback"} and request.method != "GET":
+            return deny
         sid = request.cookies.get(SESSION, "")
         if path == "/login":
             if len(pending) >= 256:
@@ -138,6 +140,13 @@ def application():
                 (k, v) for k, v in request.scope["headers"] if k.lower() != b"authorization"
             ] + [(b"authorization", b"Bearer " + key.encode())]
             reply = await call_next(request)
+        return reply
+
+    @web.middleware("http")
+    async def protect(request: Request, call_next):
+        reply = await call_next(request)
+        reply.headers["X-Content-Type-Options"] = "nosniff"
+        reply.headers["X-Frame-Options"] = "DENY"
         reply.headers["Cache-Control"] = "no-store"
         reply.headers["Referrer-Policy"] = "no-referrer"
         return reply

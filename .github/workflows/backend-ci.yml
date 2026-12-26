@@ -29,6 +29,15 @@ jobs:
           python-version: "3.12"
       - name: Test application, build image and check local services
         run: bash verify.sh
+      - name: Check release files and scripted recovery
+        working-directory: backend
+        env:
+          REPOPILOT_RETRIEVAL: v15
+        run: |
+          uv run --locked python ../scripts/release_audit.py
+          uv run --locked python -u -m app.validation.phase16 --inspect ..
+      - name: Test hosted image and restart without network access at runtime
+        run: bash scripts/release_smoke.sh
       - name: Check current upstream repositories
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         working-directory: backend

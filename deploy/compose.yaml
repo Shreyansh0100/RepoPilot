@@ -9,7 +9,7 @@ services:
     volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "certs:/data", "caddyconfig:/config"]
     depends_on: [studio]
   studio:
-    image: repopilot-studio:10
+    image: ${RP17_IMAGE:-repopilot-studio:10}
     restart: unless-stopped
     user: "65534:65534"
     read_only: true
