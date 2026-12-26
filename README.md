@@ -12,6 +12,8 @@ Built with Python, FastAPI, LangGraph, React, TypeScript, PostgreSQL, Redis and 
 
 ## What to look for
 
+- **Follow a Python investigation.** The [experimental local workflow](docs/investigation.md) lets Gemini request committed source, check callers and gather exact quotes before proposing a patch. A scripted example runs without credentials.
+
 - **Trace a decision.** Inspect the source lines behind a diagnosis, then review the patch and test results in Studio.
 - **Compare retrieval paths.** The default is v10. Opt-in v15 combines code search, Python relationships and explicit source references. Neural reranking requires separate local models.
 - **Challenge a repair.** The opt-in recovery workflow can revise a weak test separately from a patch. Independent checks can still block a plausible change.
@@ -116,6 +118,10 @@ The diagram is the logical progression. Every worker actually returns to the sup
 Tracebacks accounted for 30 additional first-place hits on each route. The gains demonstrate source localization when users supply precise clues. The human-description subset showed no improvement. These snapshots are now regression fixtures. See the [evaluation protocol](docs/retrieval-evaluation.md) and [earlier benchmarks](docs/portfolio/evaluation.md).
 
 **Can it find code from a description alone?** On a separate [18-question diagnostic](docs/portfolio/description-results.json) covering IDNA, PyYAML and websockets, offline v10 ranked 7 targets first on both routes. V15 ranked 6 first in direct search and 5 in workspace selection. Both routes found 10 targets in the first ten with v10 and 12 with v15. We retain v10 as the default. The [method and reproduction steps](docs/verification.md) explain why this small comparison cannot establish a general winner.
+
+**Experimental prose search.** On 56 description-only questions across 11 Python packages, v18 placed the definition in the first five direct results 41 times, compared with 35 for v15 and 31 for v10. On the 18 new questions, v18 gained two top-five hits over v15 and lost one first-place hit. [Inspect the results and large-tree failures](docs/prose.md) before choosing a mode.
+
+**Optional local semantic search.** [GrepAI via MCP](docs/grepai.md) adds an independently indexed source of candidates to direct and workspace searches. The comparison checks the real MCP route and records misses and latency. The v18 numbers above do not measure this integration.
 
 **Checking proposed fixes.** Five scripted scenarios exercise both retrieval paths. The expected outcomes are eight accepted repairs and two deliberate rejections where a proposed fix misses a boundary case. This tests workflow behavior with zero model calls. Live model repair accuracy remains unmeasured.
 

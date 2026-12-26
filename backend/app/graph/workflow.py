@@ -1,6 +1,7 @@
 """Bounded LangGraph orchestration for a single pinned repository."""
 
 import asyncio
+import os
 from collections.abc import Callable
 from time import monotonic
 from uuid import UUID
@@ -39,9 +40,23 @@ def build_workflow(
     notify: Callable[[dict], None] | None = None,
     search_options: dict | None = None,
     recovery: bool = False,
+    iterative: bool = False,
 ):
     if not 0 <= max_repairs <= 3 or budget < 1:
         raise ValidationError()
+    if iterative:
+        meter = getattr(provider, "meter", None)
+        if (
+            os.getenv("REPOPILOT_ALLOW_PAID", "0") != "0"
+            or search_options is not None
+            or isinstance(provider, Resume)
+        ):
+            raise ValidationError()
+        if meter is not None:
+            if not meter.model.startswith("gemini-"):
+                raise ValidationError()
+            meter.stop_after_tokens = min(meter.stop_after_tokens or 24000, 24000)
+            meter.limit = min(meter.limit, 10)
     graph = StateGraph(WorkflowState)
 
     def control(state: WorkflowState) -> WorkflowState:
@@ -53,14 +68,40 @@ def build_workflow(
         return state["route"]
 
     async def retrieve(state: WorkflowState) -> WorkflowState:
+        if iterative:
+            from app.investigation.tools import paths
+
+            available = paths(repo, state["issue"])
+            if not available:
+                return {"evidence": [], "status": "insufficient_evidence"}
+            return {
+                "investigation": {
+                    "stop": "pending",
+                    "steps": [],
+                    "decisions": 0,
+                    "files": len(available),
+                }
+            }
         if search_options is not None:
             from app.rag.workspace import gather
 
             return await asyncio.to_thread(
                 gather, repo, state, min(budget, 16000), **search_options
             )
-        index = await asyncio.to_thread(Retriever, repo)
+        source = repo
+        if os.getenv("REPOPILOT_RETRIEVAL") in {"v18", "v19"}:
+            from app.rag.shortlist import focus
+
+            source = await asyncio.to_thread(focus, repo, state["issue"])
+        index = await asyncio.to_thread(Retriever, source)
         return await asyncio.to_thread(repository_agent.retrieve, state, index, min(budget, 16000))
+
+    async def diagnose(state: WorkflowState) -> WorkflowState:
+        if iterative:
+            from app.investigation.loop import investigate
+
+            return await investigate(repo, state, provider, budget)
+        return await investigator.investigate(state, provider)
 
     async def test(state: WorkflowState) -> WorkflowState:
         return await testing_agent.check(state, provider, repo, runner)
@@ -77,6 +118,8 @@ def build_workflow(
                 update = {"status": "failed", "error": exc.code, "hint": exc.public_message}
             except SchemaError:
                 update = {"status": "failed", "error": "INVALID_MODEL_OUTPUT"}
+            if iterative and update.get("status") == "failed":
+                update["status"] = "needs_human_review"
             if recovery:
                 from app.graph.recovery import observe
 
@@ -119,7 +162,7 @@ def build_workflow(
     workers = {
         "planner": lambda s: planner.plan(s, provider),
         "repository": retrieve,
-        "investigator": lambda s: investigator.investigate(s, provider),
+        "investigator": diagnose,
         "solution": lambda s: solution_agent.propose(s, provider, sandbox=runner is not None),
         "testing": test,
         "reviewer": lambda s: reviewer.review(s, provider),
@@ -147,6 +190,7 @@ async def run_workflow(
     search_options: dict | None = None,
     final_check=None,
     recovery: bool = False,
+    iterative: bool = False,
 ) -> WorkflowState:
     if not issue.strip() or len(issue) > 500:
         raise ValidationError()
@@ -185,6 +229,7 @@ async def run_workflow(
             notify,
             search_options,
             recovery,
+            iterative,
         )
         result = await graph.ainvoke(initial, config={"recursion_limit": 40})
         if final_check and result["status"] == "proposal_ready":

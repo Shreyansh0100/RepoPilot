@@ -257,4 +257,12 @@ def candidates(index, issue, query):
     legacy = [Hit(c, old[c]) for c in ranked]
     text = issue if query == issue else (issue + " " + query)[:500]
     hits = index.hybrid.rank(text, legacy, workspace=True)
+    if index.mode in {"v18", "v19"}:
+        from app.rag.prose import rerank
+
+        hits = rerank(index, issue, hits)
+    if index.mode == "v19":
+        from app.rag.grepai import fuse
+
+        hits = fuse(index, issue, hits)
     return {h.chunk: h.score for h in hits}

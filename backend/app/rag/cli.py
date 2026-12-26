@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import json
+import os
 import sqlite3
 from dataclasses import asdict
 from pathlib import Path
@@ -47,7 +48,12 @@ def main() -> None:
         with TemporaryDirectory(prefix="repopilot-") as temp:
             repo = clone(args.github, Path(temp)) if args.github else args.local
             encoder = create_encoder(get_settings()) if args.semantic else None
-            search = Retriever(RepositoryIndex(repo), encoder, args.cache, semantic_cache=args.local_cache)
+            source_index = RepositoryIndex(repo)
+            if os.getenv("REPOPILOT_RETRIEVAL") in {"v18", "v19"}:
+                from app.rag.shortlist import focus
+
+                source_index = focus(source_index, args.question)
+            search = Retriever(source_index, encoder, args.cache, semantic_cache=args.local_cache)
             hits = search.search(args.question, args.k)
             output: dict = {
                 "commit": search.commit,
@@ -55,7 +61,8 @@ def main() -> None:
                 "skipped": search.skipped,
                 "chunks": len(search.chunks),
                 "ranking": "code-aware-v1" if search.mode == "v10" else search.mode,
-                "mode": "hybrid" if encoder or (
+                **({"grepai": search.mcp} if search.mcp else {}),
+                "mode": "hybrid" if encoder or search.mcp.get("status") == "used" or (
                     search.hybrid and (search.hybrid.dense_queries or search.hybrid.cross_queries)
                 ) else "tfidf",
                 **(search.hybrid.telemetry() if search.hybrid else {}),

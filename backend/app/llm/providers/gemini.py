@@ -130,7 +130,10 @@ class GeminiProvider:
         global _next
         if len(user.encode()) > 48000:
             raise LiveError("CONTEXT_LIMIT", "Reduce the size of the issue or evidence.")
-        fmt = response_schema(schema.model_json_schema())
+        from app.investigation import actions
+
+        choosing = schema is actions.Action
+        fmt = None if choosing else response_schema(schema.model_json_schema())
         for attempt in range(3):
             row = self.meter.start(schema.__name__)
             row["status"] = "error"
@@ -146,13 +149,19 @@ class GeminiProvider:
                 await asyncio.sleep(wait)
                 _next = monotonic() + _INTERVAL
                 start = monotonic()
-                config = types.GenerateContentConfig(
-                    system_instruction=system
-                    + " Reply with concise JSON. Use exact source text and JSON-escaped newlines. No Markdown fences. Keep rationale, feedback and diagnosis under 900 characters each.",
-                    response_mime_type="application/json",
-                    response_json_schema=fmt,
-                    max_output_tokens=self.output,
-                    automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+                config = (
+                    actions.config(system, self.output)
+                    if choosing
+                    else types.GenerateContentConfig(
+                        system_instruction=system
+                        + " Reply with concise JSON. Use exact source text and JSON-escaped newlines. No Markdown fences. Keep rationale, feedback and diagnosis under 900 characters each.",
+                        response_mime_type="application/json",
+                        response_json_schema=fmt,
+                        max_output_tokens=self.output,
+                        automatic_function_calling=types.AutomaticFunctionCallingConfig(
+                            disable=True
+                        ),
+                    )
                 )
                 with client() as connection:
                     async with connection.aio as api:
@@ -183,13 +192,18 @@ class GeminiProvider:
                     raise LiveError(
                         "INCOMPLETE", "Google returned a blocked or incomplete response."
                     )
-                result = schema.model_validate_json(response.text or "", strict=True)
+                result = (
+                    actions.decode(response)
+                    if choosing
+                    else schema.model_validate_json(response.text or "", strict=True)
+                )
                 row["status"] = "ok"
                 return result
             except errors.APIError as exc:
                 row["http_status"] = exc.code
                 if (
                     exc.code in (500, 502, 503, 504)
+                    and not choosing
                     and attempt < 2
                     and len(self.meter.calls) < self.meter.limit
                 ):
@@ -197,7 +211,7 @@ class GeminiProvider:
                     continue
                 raise service_error(exc) from None
             except (httpx.HTTPError, TimeoutError) as exc:
-                if attempt < 2 and len(self.meter.calls) < self.meter.limit:
+                if not choosing and attempt < 2 and len(self.meter.calls) < self.meter.limit:
                     row["status"] = "transient"
                     continue
                 raise service_error(exc) from None

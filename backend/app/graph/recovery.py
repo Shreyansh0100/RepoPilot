@@ -18,6 +18,8 @@ def signature(proposal):
 
 
 def classify(agent, update):
+    if update.get("status") == "needs_human_review":
+        return update.get("error", "review_required"), "stop"
     if update.get("status") == "failed":
         return update.get("error", "failure"), "stop"
     if update.get("status") == "insufficient_evidence":
@@ -47,7 +49,10 @@ def observe(state, update, agent, elapsed_ms, limit, repo, sandbox):
     events = list(report.get("events", []))
     attempts = update.get("attempts", state["attempts"])
     code, target = classify(agent, update)
-    if agent == "repository" and "evidence" in update:
+    if (
+        agent == "repository"
+        or (agent == "investigator" and "investigation" in update and "finding" in update)
+    ) and "evidence" in update:
         evidence = update["evidence"]
         retrieved = {e["file_path"] for e in evidence}
         requested = set(PATH.findall(state["issue"])) & repo.files.keys()

@@ -97,6 +97,12 @@ def gather(repo, state, budget, encoder=None, cache: Path | None = None):
 
     view = copy(repo)
     view.files = {p: repo.files[p] for p in order}
+    import os
+
+    if os.getenv("REPOPILOT_RETRIEVAL") in {"v18", "v19"}:
+        from app.rag.shortlist import focus
+
+        view = focus(view, issue)
     view.prefetch(8_000_000)
     if cache:
         cache.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -217,7 +223,8 @@ def select(index, issue, pool, budget, encoder, cache, hits, files, query=""):
             "indexed_files": len({c.file_path for c in index.chunks}),
             "chunks": len(index.chunks),
             "cache_hits": hits,
-            "mode": "hybrid" if encoder or (
+            **({"grepai": index.mcp} if index.mcp else {}),
+            "mode": "hybrid" if encoder or index.mcp.get("status") == "used" or (
                 index.hybrid and (index.hybrid.dense_queries or index.hybrid.cross_queries)
             ) else "lexical",
             "embedding_requests": getattr(encoder, "requests", 0),

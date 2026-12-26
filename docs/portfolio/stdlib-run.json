@@ -1,0 +1,584 @@
+{
+  "commit": "610c4c6305918e75af2679b6ed9c5f457497182d",
+  "files": 601,
+  "rows": [
+    {
+      "query": "Resolve a relative hyperlink against a base address",
+      "target": [
+        [
+          "urllib/parse.py",
+          559
+        ]
+      ],
+      "v10": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "_markupbase.py",
+            27,
+            31
+          ]
+        ]
+      },
+      "v15": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "argparse.py",
+            1665,
+            1679
+          ]
+        ]
+      },
+      "v18": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "_pyio.py",
+            356,
+            371
+          ]
+        ]
+      },
+      "v18_focused": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "ipaddress.py",
+            563,
+            573
+          ]
+        ]
+      }
+    },
+    {
+      "query": "Check whether a file name matches a shell wildcard pattern",
+      "target": [
+        [
+          "fnmatch.py",
+          19
+        ]
+      ],
+      "v10": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "_pyio.py",
+            2187,
+            2190
+          ]
+        ]
+      },
+      "v15": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "argparse.py",
+            2303,
+            2319
+          ]
+        ]
+      },
+      "v18": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "_collections_abc.py",
+            511,
+            522
+          ]
+        ]
+      },
+      "v18_focused": {
+        "rank": 2,
+        "indexed": true,
+        "first": [
+          [
+            "lib2to3/pytree.py",
+            605,
+            618
+          ]
+        ]
+      }
+    },
+    {
+      "query": "Convert a Python value to a JSON string",
+      "target": [
+        [
+          "json/__init__.py",
+          183
+        ]
+      ],
+      "v10": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "_pydatetime.py",
+            2083,
+            2086
+          ]
+        ]
+      },
+      "v15": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "argparse.py",
+            798,
+            848
+          ]
+        ]
+      },
+      "v18": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "argparse.py",
+            798,
+            848
+          ]
+        ]
+      },
+      "v18_focused": {
+        "rank": null,
+        "indexed": true,
+        "first": [
+          [
+            "json/decoder.py",
+            255,
+            284
+          ]
+        ]
+      }
+    },
+    {
+      "query": "Choose a random temporary directory writable by this user",
+      "target": [
+        [
+          "tempfile.py",
+          184
+        ]
+      ],
+      "v10": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "_pyio.py",
+            2169,
+            2171
+          ]
+        ]
+      },
+      "v15": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "_pyio.py",
+            2169,
+            2171
+          ]
+        ]
+      },
+      "v18": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "_pyio.py",
+            76,
+            135
+          ]
+        ]
+      },
+      "v18_focused": {
+        "rank": 10,
+        "indexed": true,
+        "first": [
+          [
+            "tempfile.py",
+            918,
+            937
+          ]
+        ]
+      }
+    },
+    {
+      "query": "Discover the full path of an executable on the search path",
+      "target": [
+        [
+          "shutil.py",
+          1475
+        ]
+      ],
+      "v10": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "_osx_support.py",
+            29,
+            54
+          ]
+        ]
+      },
+      "v15": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "_osx_support.py",
+            29,
+            54
+          ]
+        ]
+      },
+      "v18": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "_osx_support.py",
+            29,
+            54
+          ]
+        ]
+      },
+      "v18_focused": {
+        "rank": null,
+        "indexed": true,
+        "first": [
+          [
+            "ctypes/macholib/dyld.py",
+            92,
+            98
+          ]
+        ]
+      }
+    },
+    {
+      "query": "Run several awaitable objects at the same time and collect results",
+      "target": [
+        [
+          "asyncio/tasks.py",
+          731
+        ]
+      ],
+      "v10": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "_collections_abc.py",
+            131,
+            134
+          ]
+        ]
+      },
+      "v15": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "_collections_abc.py",
+            131,
+            134
+          ]
+        ]
+      },
+      "v18": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "_pydecimal.py",
+            5316,
+            5339
+          ]
+        ]
+      },
+      "v18_focused": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "weakref.py",
+            540,
+            564
+          ]
+        ]
+      }
+    },
+    {
+      "query": "Compute the median of a numeric sample",
+      "target": [
+        [
+          "statistics.py",
+          601
+        ]
+      ],
+      "v10": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "aifc.py",
+            653,
+            657
+          ]
+        ]
+      },
+      "v15": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "aifc.py",
+            653,
+            657
+          ]
+        ]
+      },
+      "v18": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "aifc.py",
+            653,
+            657
+          ]
+        ]
+      },
+      "v18_focused": {
+        "rank": 1,
+        "indexed": true,
+        "first": [
+          [
+            "statistics.py",
+            601,
+            624
+          ]
+        ]
+      }
+    },
+    {
+      "query": "Wait for a child process and collect its standard output",
+      "target": [
+        [
+          "subprocess.py",
+          417
+        ]
+      ],
+      "v10": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "ast.py",
+            234,
+            256
+          ]
+        ]
+      },
+      "v15": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "ast.py",
+            269,
+            282
+          ]
+        ]
+      },
+      "v18": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "ast.py",
+            269,
+            282
+          ]
+        ]
+      },
+      "v18_focused": {
+        "rank": null,
+        "indexed": true,
+        "first": [
+          [
+            "subprocess.py",
+            163,
+            169
+          ]
+        ]
+      }
+    },
+    {
+      "query": "Guess a content type from a filename extension",
+      "target": [
+        [
+          "mimetypes.py",
+          298
+        ]
+      ],
+      "v10": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "_sitebuiltins.py",
+            35,
+            43
+          ]
+        ]
+      },
+      "v15": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "ast.py",
+            34,
+            55
+          ]
+        ]
+      },
+      "v18": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "ast.py",
+            34,
+            55
+          ]
+        ]
+      },
+      "v18_focused": {
+        "rank": 10,
+        "indexed": true,
+        "first": [
+          [
+            "mimetypes.py",
+            197,
+            214
+          ]
+        ]
+      }
+    },
+    {
+      "query": "Turn bytes into printable ASCII using base 64",
+      "target": [
+        [
+          "base64.py",
+          51
+        ]
+      ],
+      "v10": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "_pydatetime.py",
+            275,
+            277
+          ]
+        ]
+      },
+      "v15": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "ast.py",
+            1186,
+            1217
+          ]
+        ]
+      },
+      "v18": {
+        "rank": null,
+        "indexed": false,
+        "first": [
+          [
+            "_pyio.py",
+            649,
+            656
+          ]
+        ]
+      },
+      "v18_focused": {
+        "rank": null,
+        "indexed": true,
+        "first": [
+          [
+            "email/charset.py",
+            369,
+            398
+          ]
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "v10": {
+      "n": 10,
+      "unindexed": 10,
+      "partial": true,
+      "chunks": 1500,
+      "build_seconds": 1.16,
+      "hits_at_1_5_10": [
+        0,
+        0,
+        0
+      ]
+    },
+    "v15": {
+      "n": 10,
+      "unindexed": 10,
+      "partial": true,
+      "chunks": 1500,
+      "build_seconds": 1.61,
+      "hits_at_1_5_10": [
+        0,
+        0,
+        0
+      ]
+    },
+    "v18": {
+      "n": 10,
+      "unindexed": 10,
+      "partial": true,
+      "chunks": 1500,
+      "build_seconds": 2.58,
+      "hits_at_1_5_10": [
+        0,
+        0,
+        0
+      ]
+    },
+    "v18_focused": {
+      "n": 10,
+      "unindexed": 2,
+      "total_seconds": 24.73,
+      "hits_at_1_5_10": [
+        1,
+        2,
+        4
+      ]
+    }
+  }
+}

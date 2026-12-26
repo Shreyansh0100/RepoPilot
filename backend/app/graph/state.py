@@ -42,6 +42,7 @@ class WorkflowState(TypedDict, total=False):
     commit: str
     plan: dict
     evidence: list[dict]
+    investigation: dict
     retrieval: dict
     partial_index: bool
     finding: dict

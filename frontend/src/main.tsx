@@ -161,6 +161,7 @@ function Compose({
             ...job,
             sandbox: docker && job.sandbox,
             save_public: google && job.persist,
+            iterative: google && job.source === "github" && !info?.hosted && !!job.iterative,
             semantic: google && !!job.semantic,
             resume: google && !!job.resume,
           });
@@ -277,11 +278,20 @@ function Compose({
         </label>
         {google && job.source === "github" && (
           <div className="searchModes">
+            {!info?.hosted && <>
+              <label className="row">
+                <Search /> Investigate Python code
+                <input type="checkbox" checked={!!job.iterative}
+                  onChange={(e) => patch({ iterative: e.target.checked, semantic: false, resume: false })} />
+              </label>
+              <small>Gemini can request public excerpts over several rounds. Uses local GrepAI when indexed. Up to 10 model requests per run.</small>
+            </>}
             <label className="row">
               <Search />
               Semantic reranking
               <input
                 type="checkbox"
+                disabled={!!job.iterative}
                 checked={!!job.semantic}
                 onChange={(e) => patch({ semantic: e.target.checked })}
               />
@@ -295,6 +305,7 @@ function Compose({
               Reuse unfinished stages
               <input
                 type="checkbox"
+                disabled={!!job.iterative}
                 checked={!!job.resume}
                 onChange={(e) => patch({ resume: e.target.checked })}
               />

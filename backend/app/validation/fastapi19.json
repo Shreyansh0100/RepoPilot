@@ -1,0 +1,10 @@
+[
+  ["Where are dependencies resolved before executing an endpoint?", "fastapi/dependencies/utils.py", "solve_dependencies"],
+  ["How is the returned payload validated and serialized?", "fastapi/routing.py", "serialize_response"],
+  ["Where is the handler built that reads a request body and invokes a route?", "fastapi/routing.py", "get_request_handler"],
+  ["How does each route get a unique operation identifier?", "fastapi/utils.py", "generate_unique_id"],
+  ["Where is the schema for the entire web service assembled?", "fastapi/openapi/utils.py", "get_openapi"],
+  ["Where do query parameters become validated function arguments?", "fastapi/dependencies/utils.py", "request_params_to_args"],
+  ["Convert a nested Python object into data compatible with JSON", "fastapi/encoders.py", "jsonable_encoder"],
+  ["Where is an authorization header split into scheme and credentials?", "fastapi/security/utils.py", "get_authorization_scheme_param"]
+]

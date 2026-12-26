@@ -653,6 +653,16 @@ export function RunView({
           {run.error || run.feedback} {run.hint}
         </div>
       )}
+      {run?.investigation && (
+        <details open>
+          <summary>Python investigation · {run.investigation.decisions} decisions · {run.investigation.stop}</summary>
+          {run.investigation.partial && <p>Partial repository coverage</p>}
+          <ol>{run.investigation.steps.map((s,i) =>
+            <li key={i}><strong>{s.tool}</strong> · {s.check} · {s.route || s.result}
+              {s.ids.length > 0 && " · evidence " + s.ids.join(", ")}
+            </li>)}</ol>
+        </details>
+      )}
       {run?.retrieval && (
         <section className="coverage">
           <strong>

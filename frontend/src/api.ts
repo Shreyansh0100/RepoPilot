@@ -4,6 +4,7 @@ if (hash.has("key")) {
   history.replaceState({}, "", location.pathname);
 }
 export type Job = {
+  iterative?: boolean;
   semantic?: boolean;
   resume?: boolean;
   save_public?: boolean;
@@ -71,6 +72,12 @@ export interface Lesson {
 export interface Run {
   verification?: "blocked" | "unexecuted" | "regression_passed" | "acceptance_passed";
   patch?: string;
+  investigation?: {
+    stop: string;
+    decisions: number;
+    partial?: boolean;
+    steps: {tool: string; check: string; ids: number[]; result: string; route?: string}[];
+  };
   retrieval?: {
     files: number;
     indexed_files: number;

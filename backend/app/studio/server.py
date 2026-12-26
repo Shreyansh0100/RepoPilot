@@ -50,6 +50,7 @@ class Job(BaseModel):
     sandbox: bool = False
     persist: bool = False
     consent: bool = False
+    iterative: bool = False
     semantic: bool = False
     resume: bool = False
     save_public: bool = False
@@ -120,11 +121,12 @@ async def execute(job: Job, local: Path, send):
             job.repairs,
             settings.llm_context_budget,
             runner,
+            iterative=job.iterative,
             search_options={
                 "encoder": gemini.GeminiEncoder() if job.semantic else None,
                 "cache": folder if job.resume else None,
             }
-            if job.source == "github"
+            if job.source == "github" and not job.iterative
             else None,
             store=Store(MemoryConfig()) if job.persist else None,
             scope="studio-demo" if demo else scope,
@@ -263,6 +265,17 @@ def create_studio(local: Path, key: str, port: int = 8765, *, hosted: str = "") 
 
     @router.post("/run")
     async def run(job: Job, idempotency_key: str | None = Header(None)):
+        if job.iterative and (
+            hosted
+            or job.source != "github"
+            or selected(job.provider) != "gemini"
+            or job.semantic
+            or job.resume
+        ):
+            raise HTTPException(
+                400,
+                "Investigation requires local Studio and public GitHub via Gemini, without resume or reranking.",
+            )
         if hosted and (
             job.sandbox
             or job.source == "local"

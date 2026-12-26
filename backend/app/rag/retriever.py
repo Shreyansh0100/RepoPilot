@@ -38,13 +38,16 @@ class Retriever:
         semantic_cache: Path | None = None,
     ):
         self.commit = index.commit
+        self.mcp: dict = {}
         self.truncated = index.truncated
         self.chunks: list[CodeChunk] = []
         self.skipped = 0
         if mode is None:
             mode = ("v11" if enhanced else "v10") if enhanced is not None else os.getenv("REPOPILOT_RETRIEVAL", "v10")
+        if mode == "v19" and not baseline:
+            self.source = index
         self.relations = None
-        if mode in {"v14", "v15"} and not baseline:
+        if mode in {"v14", "v15", "v18", "v19"} and not baseline:
             from app.rag.relationships import Relations
 
             self.relations = Relations(self.chunks)
@@ -92,17 +95,17 @@ class Retriever:
         self.sparse = SparseIndex(docs)
         from app.rag.fields import FieldIndex
 
-        enhanced = mode in {"v11", "v12", "v14", "v15"}
+        enhanced = mode in {"v11", "v12", "v14", "v15", "v18", "v19"}
         self.enhanced = enhanced and not baseline
         self.fields = FieldIndex(self.chunks, self.code.symbols) if self.enhanced else None
         self.mode = mode if self.enhanced else "v10"
         self.hybrid = None
-        if self.mode in {"v12", "v14", "v15"}:
+        if self.mode in {"v12", "v14", "v15", "v18", "v19"}:
             from app.rag.hybrid import HybridIndex
 
             self.hybrid = HybridIndex(self.chunks, self.code.symbols, semantic_cache)
         self.anchors = None
-        if self.mode == "v15":
+        if self.mode in {"v15", "v18", "v19"}:
             from app.rag.anchors import AnchorIndex
 
             self.anchors = AnchorIndex(self.chunks, self.hybrid)
@@ -115,6 +118,14 @@ class Retriever:
         hits = self.search_legacy(query, 40 if self.hybrid else k)
         if self.hybrid:
             hits = self.hybrid.rank(query, hits)
+        if self.mode in {"v18", "v19"}:
+            from app.rag.prose import rerank
+
+            hits = rerank(self, query, hits)
+        if self.mode == "v19":
+            from app.rag.grepai import fuse
+
+            hits = fuse(self, query, hits)
         if self.relations:
             hits = self.relations.boost(query, hits)
         if self.anchors and self.relations.last["status"] == "inactive":

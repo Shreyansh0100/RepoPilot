@@ -1,0 +1,10 @@
+[
+["Which code rejects invalid repository URLs before cloning?","backend/app/repository/github.py","github_url"],
+["Where is a remembered fix looked up from a previous run?","backend/app/memory/store.py","recall"],
+["How does the app decide which edits to apply and reject overlaps?","backend/app/agents/testing_agent.py","prepare"],
+["Where do we choose which worker should run next?","backend/app/agents/supervisor.py","supervise"],
+["How does the service expire login sessions?","backend/app/studio/hosted.py","gate"],
+["Where does the sandbox compare a change against the original tests?","backend/app/sandbox/execution.py","validate"],
+["Where are documents split into overlapping blocks of source lines?","backend/app/rag/chunker.py","chunk_file"],
+["How are nearby imports added to the search results?","backend/app/rag/workspace.py","related"]
+]
