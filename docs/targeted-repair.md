@@ -1,10 +1,8 @@
 # Guided Python repair
 
-From the extracted kit, run `bash install.sh` then `bash check.sh` on macOS with Git, uv, Node/npm and Docker Desktop running. Requires clean main at 99414aa in ~/Documents/Repo_Pilot. Leave the separate Repo_Pilot-targeted checkout staged. The kit uses Jedi via uv. For optional text and structural matches install ripgrep and ast-grep with Homebrew. Existing retrieval stays available. No GrepAI index, Serena server or local embedding model is needed here.
+Select GitHub and Gemini in Studio, then enable **Targeted Python repair**. Provide a public repository, the issue and expected behavior, a Python path, and a function or range. Use only non-sensitive public code. Excerpts and issue text go to Google. Check provider terms, billing and quotas before use. The hosted walkthrough is scripted. Interactive hosted requests require authorized access and a configured provider.
 
-## Exercise the feature
-
-Run `bash studio.sh` in the kit. Use only public non-sensitive data and a confirmed free-tier, billing-disabled Gemini project. The script cannot verify billing. Enter the key at the hidden prompt only. Source excerpts and issue text go to Google. Use GitHub, Gemini, then Targeted Python repair.
+For a local run, follow the [main setup](../README.md#quick-start) and start Gemini Studio from the backend with `uv run --locked --with jedi==0.19.2 python -m app.validation.gemini --only studio` after setting `REPOPILOT_PROVIDER=gemini` and `REPOPILOT_ALLOW_PAID=0`. The launcher requires a confirmed free-tier project with billing disabled. Optional ripgrep and ast-grep commands can supply reference matches. No full-repository embedding index is required.
 
 Try https://github.com/pypa/sampleproject with src/sample/simple.py and add_one. Keep the original sample issue for independent sample checks. Enable local sandbox execution for this reviewed sample only. For a second exercise choose another implementation and describe a bug with actual and expected behavior.
 
@@ -12,10 +10,8 @@ Select a repository-relative Python file and one function (Class.method for ambi
 
 The model must quote existing evidence. If it suggests another excerpt, review the reason and quote, then explicitly confirm in a new form. A changed repository revision stops the retry. Uncertain evidence stops the workflow. Only unique exact matches in the selected excerpt may be replaced. A quote proves text exists, not that the diagnosis is correct. Review behavioral and security effects of the entire proposed diff. Nothing is applied to the source repository. Hosted Studio and general GitHub runs do not execute candidate code.
 
-## Score repairs
+## What we measured
 
-With Docker running, use `bash live.sh 1` then `bash live.sh 2 3 4 5 6 7 8 9 10`. Up to ten structured calls per case. Each case uses a tiny synthetic function with a known location. A pass requires a ready proposal and an independently written test failing on the original and passing on the candidate in Docker. Results are specific to these cases. Review diffs for hardcoding. These are different from the earlier repository Q&A challenges. First attempts including interruptions are retained under backend/storage/targeted in the worktree. Already recorded cases are skipped. Check the recorded count and inspect errors before interpreting the score.
+The local automated suite passed 475 tests without skips. A separate live Gemini run attempted five of ten synthetic, single-function exercises with the location provided. Three repairs (expiry, pagination and clamping) passed independent Docker tests that failed on the original. Two requests stopped with HTTP 503 before a patch was produced. Five exercises were unattempted. This small run does not establish a general repair success rate or measure automatic localization.
 
-## Local integration
-
-Run `bash merge.sh` after reviewing results. It requires the check.sh receipt and matching Git tree. Live accuracy is a separate manual decision. A local backup/pre-targeted-repair branch preserves the original commit. No push or deployment. To undo after merging, verify the latest commit is the targeted repair on clean main, then use git revert with that specific commit ID. Keep the kit and worktree until satisfied.
+To reproduce one exercise with Docker and the local sandbox image `repopilot-sandbox:6` available, use the same environment settings and run `uv run --locked --with jedi==0.19.2 python -m app.validation.targeted 1` from backend. First attempts are retained under `storage/targeted`. The runner skips previously recorded attempts.

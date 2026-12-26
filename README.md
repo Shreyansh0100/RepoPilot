@@ -1,8 +1,12 @@
 # RepoPilot
 
-**A Python debugging assistant that shows its evidence and tests proposed fixes before human review.**
+**A Python debugging assistant for developers who know where a bug might be.**
 
-A session still works at the exact moment it expires. Where is the boundary check, and would changing it break another case? RepoPilot pins a Git commit, finds relevant lines, proposes a diff and can run a regression test against both versions in a local Docker sandbox. If an independent check fails, the workflow can withhold the proposal even when its own test passes.
+Give RepoPilot a public GitHub repository, a Python file, a function or line range, and the expected behavior. In [Targeted Python repair](docs/targeted-repair.md), the LangGraph workflow checks the selection against related source, proposes a scoped diff and drafts a regression test. If it identifies a different likely location, it asks for confirmation before proposing a change there.
+
+[Try the scripted walkthrough](https://repopilot.indonesiacentral.cloudapp.azure.com/showcase) · [Targeted repair guide and test results](docs/targeted-repair.md)
+
+Hosted Studio proposes changes for human review. Local Docker checks can compare the original and patched code on supported examples. A suggested location can be wrong, and passing a test only covers the behavior it checks.
 
 [Watch the Studio demo](docs/portfolio/media/studio-demo.gif) · [Run locally](#quick-start) · [Architecture](#system-architecture) · [Results and limitations](#evaluation) · [GitHub Actions](https://github.com/Shreyansh0100/RepoPilot/actions)
 
