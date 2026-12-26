@@ -69,6 +69,7 @@ export interface Lesson {
   attempts: number;
 }
 export interface Run {
+  verification?: "blocked" | "unexecuted" | "regression_passed" | "acceptance_passed";
   patch?: string;
   retrieval?: {
     files: number;

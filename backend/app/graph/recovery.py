@@ -6,6 +6,7 @@ import re
 from collections import Counter
 
 from app.graph.state import WorkflowState
+from app.graph.verification import verdict
 
 PATH = re.compile(r"(?<![\w./-])(?:[\w-]+/)*[\w-]+\.pyi?\b")
 
@@ -111,27 +112,9 @@ def observe(state, update, agent, elapsed_ms, limit, repo, sandbox):
 def finish(result: WorkflowState, elapsed_ms: float):
     report = result["assessment"]
     events = report["events"]
-    execution = result.get("execution", {})
-    accepted = result.get("acceptance")
-    passed = (
-        result.get("tests_executed", False)
-        and execution.get("baseline") == "failed"
-        and execution.get("candidate") == "passed"
-        and execution.get("suite", "passed") == "passed"
-    )
-    if result["status"] != "proposal_ready":
-        verdict = "blocked"
-    elif not passed:
-        verdict = "unexecuted"
-    elif accepted == {"baseline": "failed", "candidate": "passed"}:
-        verdict = "acceptance_passed"
-    elif accepted is not None:
-        verdict = "blocked"
-    else:
-        verdict = "regression_passed"
     usage = result.get("usage") or {}
     report.update(
-        verdict=verdict,
+        verdict=verdict(result),
         elapsed_ms=round(elapsed_ms, 2),
         decisions=dict(Counter(e["reason"] for e in events if e["reason"] != "ok")),
         usage={

@@ -1,0 +1,520 @@
+{
+  "tasks_hash": "a86265e7bfeb0fac0965c16e21fe09b040344d6edcd139fd18b550e9366e7e78",
+  "sources": {
+    "idna": "3.21+8825fa2782ffc7496064229985df190cec4239d01920db2e2fad87a3482b4650",
+    "websockets": "17.4+e1bae4ea6bf4eba570ac9270e82c98b7a1323cc724e72755f9ddf49699b619ec",
+    "yaml": "6.0.4+a7b53cea13e5c611e62cd39db8ae44d7af834bc16cfe0cbf6186090b795f3978"
+  },
+  "routes": {
+    "direct": {
+      "n": 18,
+      "summary": {
+        "v10": {
+          "top1": 7,
+          "top5": 9,
+          "top10": 10,
+          "mrr10": 0.4444,
+          "unindexed": 0
+        },
+        "v15": {
+          "top1": 6,
+          "top5": 10,
+          "top10": 12,
+          "mrr10": 0.4599,
+          "unindexed": 0
+        }
+      },
+      "rows": [
+        {
+          "question": "Why can a domain component not start with an accent mark?",
+          "target": [
+            [
+              "idna/core.py",
+              288
+            ]
+          ],
+          "v10": 1,
+          "v10_indexed": true,
+          "v15": 1,
+          "v15_indexed": true
+        },
+        {
+          "question": "Reject a dash at either end of a hostname segment",
+          "target": [
+            [
+              "idna/core.py",
+              309
+            ]
+          ],
+          "v10": 6,
+          "v10_indexed": true,
+          "v15": 9,
+          "v15_indexed": true
+        },
+        {
+          "question": "Enforce writing direction constraints for mixed scripts",
+          "target": [
+            [
+              "idna/core.py",
+              170
+            ]
+          ],
+          "v10": 3,
+          "v10_indexed": true,
+          "v15": 2,
+          "v15_indexed": true
+        },
+        {
+          "question": "Does a trailing dot change the maximum size of the whole name?",
+          "target": [
+            [
+              "idna/core.py",
+              156
+            ]
+          ],
+          "v10": 1,
+          "v10_indexed": true,
+          "v15": 2,
+          "v15_indexed": true
+        },
+        {
+          "question": "Reject Unicode text that is not in the required normalization form",
+          "target": [
+            [
+              "idna/core.py",
+              327
+            ]
+          ],
+          "v10": 1,
+          "v10_indexed": true,
+          "v15": 1,
+          "v15_indexed": true
+        },
+        {
+          "question": "Replace or discard characters using the compatibility mapping table",
+          "target": [
+            [
+              "idna/core.py",
+              639
+            ]
+          ],
+          "v10": 1,
+          "v10_indexed": true,
+          "v15": 1,
+          "v15_indexed": true
+        },
+        {
+          "question": "Where is the default port chosen for a secure connection URL?",
+          "target": [
+            [
+              "websockets/uri.py",
+              60
+            ]
+          ],
+          "v10": null,
+          "v10_indexed": true,
+          "v15": null,
+          "v15_indexed": true
+        },
+        {
+          "question": "Format an IPv6 server address for the outgoing HTTP Host field",
+          "target": [
+            [
+              "websockets/headers.py",
+              39
+            ]
+          ],
+          "v10": 1,
+          "v10_indexed": true,
+          "v15": 1,
+          "v15_indexed": true
+        },
+        {
+          "question": "Drain pending notifications from the protocol after feeding bytes",
+          "target": [
+            [
+              "websockets/protocol.py",
+              483
+            ]
+          ],
+          "v10": null,
+          "v10_indexed": true,
+          "v15": null,
+          "v15_indexed": true
+        },
+        {
+          "question": "Queue a heartbeat control frame for the peer",
+          "target": [
+            [
+              "websockets/protocol.py",
+              402
+            ]
+          ],
+          "v10": null,
+          "v10_indexed": true,
+          "v15": null,
+          "v15_indexed": true
+        },
+        {
+          "question": "Combine payload bytes with a repeating four byte key",
+          "target": [
+            [
+              "websockets/utils.py",
+              39
+            ]
+          ],
+          "v10": null,
+          "v10_indexed": true,
+          "v15": 6,
+          "v15_indexed": true
+        },
+        {
+          "question": "Reject invalid protocol names supplied by the caller",
+          "target": [
+            [
+              "websockets/headers.py",
+              471
+            ]
+          ],
+          "v10": null,
+          "v10_indexed": true,
+          "v15": null,
+          "v15_indexed": true
+        },
+        {
+          "question": "Select a decoder by inspecting the byte order mark",
+          "target": [
+            [
+              "yaml/reader.py",
+              122
+            ]
+          ],
+          "v10": null,
+          "v10_indexed": true,
+          "v15": null,
+          "v15_indexed": true
+        },
+        {
+          "question": "Locate forbidden control characters in input text",
+          "target": [
+            [
+              "yaml/reader.py",
+              138
+            ]
+          ],
+          "v10": null,
+          "v10_indexed": true,
+          "v15": null,
+          "v15_indexed": true
+        },
+        {
+          "question": "Expand inherited entries from a merge key before constructing the dictionary",
+          "target": [
+            [
+              "yaml/constructor.py",
+              180
+            ]
+          ],
+          "v10": 1,
+          "v10_indexed": true,
+          "v15": 1,
+          "v15_indexed": true
+        },
+        {
+          "question": "Turn a date scalar with a numeric UTC offset into a Python object",
+          "target": [
+            [
+              "yaml/constructor.py",
+              325
+            ]
+          ],
+          "v10": null,
+          "v10_indexed": true,
+          "v15": 2,
+          "v15_indexed": true
+        },
+        {
+          "question": "Iterate over multiple documents with only basic types enabled",
+          "target": [
+            [
+              "yaml/__init__.py",
+              127
+            ]
+          ],
+          "v10": 2,
+          "v10_indexed": true,
+          "v15": 2,
+          "v15_indexed": true
+        },
+        {
+          "question": "Yield lexical tokens directly from an input stream",
+          "target": [
+            [
+              "yaml/__init__.py",
+              29
+            ]
+          ],
+          "v10": 1,
+          "v10_indexed": true,
+          "v15": 1,
+          "v15_indexed": true
+        }
+      ]
+    },
+    "workspace": {
+      "n": 18,
+      "summary": {
+        "v10": {
+          "top1": 7,
+          "top5": 9,
+          "top10": 10,
+          "mrr10": 0.4306,
+          "unindexed": 0
+        },
+        "v15": {
+          "top1": 5,
+          "top5": 10,
+          "top10": 12,
+          "mrr10": 0.4032,
+          "unindexed": 0
+        }
+      },
+      "rows": [
+        {
+          "question": "Why can a domain component not start with an accent mark?",
+          "target": [
+            [
+              "idna/core.py",
+              288
+            ]
+          ],
+          "v10": 1,
+          "v10_indexed": true,
+          "v15": 1,
+          "v15_indexed": true
+        },
+        {
+          "question": "Reject a dash at either end of a hostname segment",
+          "target": [
+            [
+              "idna/core.py",
+              309
+            ]
+          ],
+          "v10": 6,
+          "v10_indexed": true,
+          "v15": 10,
+          "v15_indexed": true
+        },
+        {
+          "question": "Enforce writing direction constraints for mixed scripts",
+          "target": [
+            [
+              "idna/core.py",
+              170
+            ]
+          ],
+          "v10": 4,
+          "v10_indexed": true,
+          "v15": 2,
+          "v15_indexed": true
+        },
+        {
+          "question": "Does a trailing dot change the maximum size of the whole name?",
+          "target": [
+            [
+              "idna/core.py",
+              156
+            ]
+          ],
+          "v10": 1,
+          "v10_indexed": true,
+          "v15": 2,
+          "v15_indexed": true
+        },
+        {
+          "question": "Reject Unicode text that is not in the required normalization form",
+          "target": [
+            [
+              "idna/core.py",
+              327
+            ]
+          ],
+          "v10": 1,
+          "v10_indexed": true,
+          "v15": 1,
+          "v15_indexed": true
+        },
+        {
+          "question": "Replace or discard characters using the compatibility mapping table",
+          "target": [
+            [
+              "idna/core.py",
+              639
+            ]
+          ],
+          "v10": 1,
+          "v10_indexed": true,
+          "v15": 1,
+          "v15_indexed": true
+        },
+        {
+          "question": "Where is the default port chosen for a secure connection URL?",
+          "target": [
+            [
+              "websockets/uri.py",
+              60
+            ]
+          ],
+          "v10": null,
+          "v10_indexed": true,
+          "v15": null,
+          "v15_indexed": true
+        },
+        {
+          "question": "Format an IPv6 server address for the outgoing HTTP Host field",
+          "target": [
+            [
+              "websockets/headers.py",
+              39
+            ]
+          ],
+          "v10": 1,
+          "v10_indexed": true,
+          "v15": 1,
+          "v15_indexed": true
+        },
+        {
+          "question": "Drain pending notifications from the protocol after feeding bytes",
+          "target": [
+            [
+              "websockets/protocol.py",
+              483
+            ]
+          ],
+          "v10": null,
+          "v10_indexed": true,
+          "v15": null,
+          "v15_indexed": true
+        },
+        {
+          "question": "Queue a heartbeat control frame for the peer",
+          "target": [
+            [
+              "websockets/protocol.py",
+              402
+            ]
+          ],
+          "v10": null,
+          "v10_indexed": true,
+          "v15": null,
+          "v15_indexed": true
+        },
+        {
+          "question": "Combine payload bytes with a repeating four byte key",
+          "target": [
+            [
+              "websockets/utils.py",
+              39
+            ]
+          ],
+          "v10": null,
+          "v10_indexed": true,
+          "v15": 8,
+          "v15_indexed": true
+        },
+        {
+          "question": "Reject invalid protocol names supplied by the caller",
+          "target": [
+            [
+              "websockets/headers.py",
+              471
+            ]
+          ],
+          "v10": null,
+          "v10_indexed": true,
+          "v15": null,
+          "v15_indexed": true
+        },
+        {
+          "question": "Select a decoder by inspecting the byte order mark",
+          "target": [
+            [
+              "yaml/reader.py",
+              122
+            ]
+          ],
+          "v10": null,
+          "v10_indexed": true,
+          "v15": null,
+          "v15_indexed": true
+        },
+        {
+          "question": "Locate forbidden control characters in input text",
+          "target": [
+            [
+              "yaml/reader.py",
+              138
+            ]
+          ],
+          "v10": null,
+          "v10_indexed": true,
+          "v15": null,
+          "v15_indexed": true
+        },
+        {
+          "question": "Expand inherited entries from a merge key before constructing the dictionary",
+          "target": [
+            [
+              "yaml/constructor.py",
+              180
+            ]
+          ],
+          "v10": 1,
+          "v10_indexed": true,
+          "v15": 2,
+          "v15_indexed": true
+        },
+        {
+          "question": "Turn a date scalar with a numeric UTC offset into a Python object",
+          "target": [
+            [
+              "yaml/constructor.py",
+              325
+            ]
+          ],
+          "v10": null,
+          "v10_indexed": true,
+          "v15": 5,
+          "v15_indexed": true
+        },
+        {
+          "question": "Iterate over multiple documents with only basic types enabled",
+          "target": [
+            [
+              "yaml/__init__.py",
+              127
+            ]
+          ],
+          "v10": 3,
+          "v10_indexed": true,
+          "v15": 1,
+          "v15_indexed": true
+        },
+        {
+          "question": "Yield lexical tokens directly from an input stream",
+          "target": [
+            [
+              "yaml/__init__.py",
+              29
+            ]
+          ],
+          "v10": 1,
+          "v10_indexed": true,
+          "v15": 3,
+          "v15_indexed": true
+        }
+      ]
+    }
+  }
+}

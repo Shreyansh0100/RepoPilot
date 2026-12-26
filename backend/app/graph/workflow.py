@@ -19,6 +19,7 @@ from app.agents import (
 )
 from app.core.exceptions import RepoPilotError, ValidationError
 from app.graph.state import WorkflowState
+from app.graph.verification import accepted, verdict
 from app.llm.base import ModelProvider
 from app.llm.resume import Resume
 from app.memory.store import Store
@@ -188,12 +189,13 @@ async def run_workflow(
         result = await graph.ainvoke(initial, config={"recursion_limit": 40})
         if final_check and result["status"] == "proposal_ready":
             await final_check(result)
-            if recovery and result.get("acceptance") != {
-                "baseline": "failed",
-                "candidate": "passed",
-            }:
+            if not accepted(result):
                 result.update(status="needs_human_review", hint="Independent acceptance failed.")
-                result["assessment"]["acceptance_failed"] = True
+                if recovery:
+                    result["assessment"]["acceptance_failed"] = True
+        result["verification"] = verdict(result)
+        if result["status"] == "proposal_ready" and result["verification"] == "blocked":
+            result.update(status="needs_human_review", hint="Inconsistent verification evidence.")
     except (Exception, asyncio.CancelledError):
         if store and run_id:
             await asyncio.to_thread(

@@ -68,3 +68,4 @@ class WorkflowState(TypedDict, total=False):
     retry_target: str
     proposal_keys: list[str]
     acceptance: dict
+    verification: str

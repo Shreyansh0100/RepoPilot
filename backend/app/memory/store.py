@@ -14,6 +14,7 @@ from psycopg.types.json import Jsonb
 
 from app.core.exceptions import RepoPilotError, ResourceNotFound
 from app.graph.state import WorkflowState
+from app.graph.verification import verdict
 from app.memory.config import MemoryConfig
 
 
@@ -59,14 +60,9 @@ def scope_for(source: str, demo: bool = False) -> str:
 
 
 def lesson_paths(state: WorkflowState) -> list[str]:
-    if (
-        state.get("status") != "proposal_ready"
-        or not state.get("review", {}).get("approved")
-        or not state.get("tests_executed")
-        or state.get("execution", {}).get("baseline") != "failed"
-        or state.get("execution", {}).get("candidate") != "passed"
-        or state.get("execution", {}).get("suite", "passed") != "passed"
-    ):
+    if not state.get("review", {}).get("approved") or verdict(state) not in {
+        "regression_passed", "acceptance_passed"
+    }:
         return []
     edited = {item["source_id"] for item in state["proposal"]["edits"]}
     return sorted(

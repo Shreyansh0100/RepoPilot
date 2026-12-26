@@ -16,7 +16,6 @@ import {
   Check,
   Clock3,
   GitCommitHorizontal,
-  GitBranch,
   ChevronDown,
   Copy,
   FileCode2,
@@ -578,13 +577,14 @@ export function RunView({
               <FolderGit2 />
               {source}
             </span>
-            {run?.usage && (
-              <span className="demo">Live · {run.usage.model}</span>
-            )}
-            {job.source === "demo" && (
-              <span>
-                <GitBranch />
-                main
+            {run?.verification && (
+              <span className={run.verification.endsWith("_passed") ? "green" : "amber"}>
+                {({
+                  blocked: "Verification blocked",
+                  unexecuted: "Static review only · tests not run",
+                  regression_passed: "Regression passed · no independent check",
+                  acceptance_passed: "Regression and independent check passed",
+                })[run.verification]}
               </span>
             )}
             {commit && (
@@ -674,11 +674,6 @@ export function RunView({
           )}
           {!!run.resumed_stages?.length && (
             <span>{run.resumed_stages.length} stages reused</span>
-          )}
-          {run.acceptance && (
-            <strong>
-              Acceptance · {run.acceptance.candidate || "check scope"}
-            </strong>
           )}
         </section>
       )}

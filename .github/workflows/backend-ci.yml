@@ -35,6 +35,8 @@ jobs:
           REPOPILOT_RETRIEVAL: v15
         run: |
           uv run --locked python ../scripts/release_audit.py
+          uv run --locked python -m app.validation.generalization > "$RUNNER_TEMP/descriptions.json"
+          diff -u ../docs/portfolio/description-results.json "$RUNNER_TEMP/descriptions.json"
           uv run --locked python -u -m app.validation.phase16 --inspect ..
       - name: Test hosted image and restart without network access at runtime
         run: bash scripts/release_smoke.sh

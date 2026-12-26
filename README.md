@@ -8,6 +8,8 @@ Built with Python, FastAPI, LangGraph, React, TypeScript, PostgreSQL, Redis and 
 
 [GitHub Actions](https://github.com/Shreyansh0100/RepoPilot/actions) · [Quick start](#quick-start) · [Architecture](#system-architecture) · [Evaluation](#evaluation) · [System design](docs/portfolio/system-design.md) · [Demo guide](docs/portfolio/demo.md)
 
+**Try the failure case.** The [signed delta and boundary examples](docs/agent-recovery.md) show how the system handles a test that passes too easily and a patch that passes its own test while missing a requirement. The [verification guide](docs/verification.md) explains which checks ran.
+
 ## What to look for
 
 - **Trace a decision.** Inspect the source lines behind a diagnosis, then review the patch and test results in Studio.
@@ -112,6 +114,8 @@ The diagram is the logical progression. Every worker actually returns to the sup
 | Workspace on human descriptions only | 6/20 | 6/20 |
 
 Tracebacks accounted for 30 additional first-place hits on each route. The gains demonstrate source localization when users supply precise clues. The human-description subset showed no improvement. These snapshots are now regression fixtures. See the [evaluation protocol](docs/retrieval-evaluation.md) and [earlier benchmarks](docs/portfolio/evaluation.md).
+
+**Can it find code from a description alone?** On a separate [18-question diagnostic](docs/portfolio/description-results.json) covering IDNA, PyYAML and websockets, offline v10 ranked 7 targets first on both routes. V15 ranked 6 first in direct search and 5 in workspace selection. Both routes found 10 targets in the first ten with v10 and 12 with v15. We retain v10 as the default. The [method and reproduction steps](docs/verification.md) explain why this small comparison cannot establish a general winner.
 
 **Checking proposed fixes.** Five scripted scenarios exercise both retrieval paths. The expected outcomes are eight accepted repairs and two deliberate rejections where a proposed fix misses a boundary case. This tests workflow behavior with zero model calls. Live model repair accuracy remains unmeasured.
 
