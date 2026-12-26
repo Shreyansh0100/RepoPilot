@@ -29,6 +29,8 @@ jobs:
           python-version: "3.12"
       - name: Test application, build image and check local services
         run: bash verify.sh
+      - name: Check optional ranking modes and reproduce published ranks
+        run: bash scripts/check_retrieval.sh release
       - name: Check release files and scripted recovery
         working-directory: backend
         env:

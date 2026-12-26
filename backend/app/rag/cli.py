@@ -3,7 +3,6 @@
 import argparse
 import asyncio
 import json
-import os
 import sqlite3
 from dataclasses import asdict
 from pathlib import Path
@@ -12,6 +11,7 @@ from tempfile import TemporaryDirectory
 from app.core.config import get_settings
 from app.core.exceptions import RepoPilotError
 from app.llm.factory import create_encoder, create_provider
+from app.rag import modes
 from app.rag.answer import generate
 from app.rag.retriever import Retriever
 from app.repository.github import clone
@@ -49,7 +49,7 @@ def main() -> None:
             repo = clone(args.github, Path(temp)) if args.github else args.local
             encoder = create_encoder(get_settings()) if args.semantic else None
             source_index = RepositoryIndex(repo)
-            if os.getenv("REPOPILOT_RETRIEVAL") in {"v18", "v19"}:
+            if modes.uses_prose():
                 from app.rag.shortlist import focus
 
                 source_index = focus(source_index, args.question)

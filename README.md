@@ -1,33 +1,27 @@
 # RepoPilot
 
-**Evidence-grounded, multi-agent code investigation and repair proposals.**
+**A Python debugging assistant that shows its evidence and tests proposed fixes before human review.**
 
-RepoPilot turns a repository issue into a reviewable code-change proposal. It pins a Git commit, retrieves relevant source with line-level evidence, coordinates six specialist agents through LangGraph, and optionally validates Python changes in a Docker sandbox before human review.
+A session still works at the exact moment it expires. Where is the boundary check, and would changing it break another case? RepoPilot pins a Git commit, finds relevant lines, proposes a diff and can run a regression test against both versions in a local Docker sandbox. If an independent check fails, the workflow can withhold the proposal even when its own test passes.
 
-Built with Python, FastAPI, LangGraph, React, TypeScript, PostgreSQL, Redis and Docker.
+[Watch the Studio demo](docs/portfolio/media/studio-demo.gif) · [Run locally](#quick-start) · [Architecture](#system-architecture) · [Results and limitations](#evaluation) · [GitHub Actions](https://github.com/Shreyansh0100/RepoPilot/actions)
 
-[GitHub Actions](https://github.com/Shreyansh0100/RepoPilot/actions) · [Quick start](#quick-start) · [Architecture](#system-architecture) · [Evaluation](#evaluation) · [System design](docs/portfolio/system-design.md) · [Demo guide](docs/portfolio/demo.md)
+**Stack** — Python, FastAPI, LangGraph, React, TypeScript, PostgreSQL, Redis and Docker. The hosted configuration targets Azure K3s.
 
-**Try the failure case.** The [signed delta and boundary examples](docs/agent-recovery.md) show how the system handles a test that passes too easily and a patch that passes its own test while missing a requirement. The [verification guide](docs/verification.md) explains which checks ran.
+## Inside an investigation
 
-**Walk through a Python repair.** The [hosted walkthrough guide](docs/release-22.md) explains the public `/showcase` page and its access boundary. The page uses a scripted session-expiry fixture. Local Studio distinguishes retrieved excerpts from those the model actually cited.
+- **Find the code.** Search committed files or let the experimental [Python investigator](docs/investigation.md) follow symbols and callers. Gemini selects evidence IDs and line ranges. Python extracts the quoted lines from the snapshot.
+- **Inspect the decision.** Studio separates retrieved excerpts from citations. Matching a quote verifies where it came from. A reviewer still checks whether it supports the explanation.
+- **Challenge the patch.** Compare the failing baseline with the candidate and inspect [a case where independent acceptance blocks a fix](docs/agent-recovery.md). The developer controls whether to apply the patch.
 
-## What to look for
-
-- **Follow a Python investigation.** The [experimental local workflow](docs/investigation.md) lets Gemini request committed source, check callers and gather exact quotes before proposing a patch. A scripted example runs without credentials.
-
-- **Trace a decision.** Inspect the source lines behind a diagnosis, then review the patch and test results in Studio.
-- **Compare retrieval paths.** The default is v10. Opt-in v15 combines code search, Python relationships and explicit source references. Neural reranking requires separate local models.
-- **Challenge a repair.** The opt-in recovery workflow can revise a weak test separately from a patch. Independent checks can still block a plausible change.
-
-[Retrieval experiments](docs/retrieval-evaluation.md) · [Graph traversal](docs/graph-retrieval.md) · [Recovery cases](docs/agent-recovery.md) · [Azure K3s release guide](docs/release-17.md)
+The [hosted walkthrough](docs/release-22.md) uses a fixed example. The interactive investigator and Docker execution run locally. [System design](docs/portfolio/system-design.md) · [Verification rules](docs/verification.md)
 
 ## Studio
 
 <!-- PORTFOLIO_MEDIA_START -->
 ![RepoPilot Studio: agent workflow, candidate diff and run summary](docs/portfolio/media/studio-overview.png)
 
-_Scripted local demonstration with real Docker regression results; not a live-model repair._
+_Scripted local demonstration with Docker regression results._
 
 [Animated walkthrough (GIF)](docs/portfolio/media/studio-demo.gif) · [Source evidence](docs/portfolio/media/studio-evidence.png) · [Regression view](docs/portfolio/media/studio-tests.png) · [Agent activity](docs/portfolio/media/studio-activity.png)
 
@@ -108,26 +102,22 @@ The diagram is the logical progression. Every worker actually returns to the sup
 
 ## Evaluation
 
-**Python investigation.** In a frozen offline comparison across four Python packages, the investigator found the labeled definition in the first five results for **20 of 32** questions, up from 14. Median cold search time increased from 167 to 256 ms. [Method, misses and per-query results](docs/evaluation-21.md).
+The offline experiment asks whether a plain-English question returns a labeled Python definition. It compares two search tools inside the optional investigator on the **same 32 questions across four pinned packages**. A hit must cover the target file and line.
 
-**Finding the right source.** A paired evaluation used 132 questions across locked snapshots of AnyIO, Pluggy, Tenacity, urllib3 and Uvicorn. A hit means the first chunk includes the target line. Direct search and agent workspace selection use the same questions.
-
-| First-ranked hits | v14 | v15 |
+| Measure | Lexical fallback | Definition index |
 | --- | ---: | ---: |
-| Direct search | 79/132 | 118/132 |
-| Agent workspace | 74/132 | 115/132 |
-| Direct search on human descriptions only | 9/20 | 9/20 |
-| Workspace on human descriptions only | 6/20 | 6/20 |
+| Correct first result | 7/32 | 11/32 |
+| Correct result in the top five | 14/32 | 20/32 |
+| Mean reciprocal rank at eight | 0.3060 | 0.4357 |
+| Median cold lookup on the original test host | 167 ms | 256 ms |
 
-Tracebacks accounted for 30 additional first-place hits on each route. The gains demonstrate source localization when users supply precise clues. The human-description subset showed no improvement. These snapshots are now regression fixtures. See the [evaluation protocol](docs/retrieval-evaluation.md) and [earlier benchmarks](docs/portfolio/evaluation.md).
+The index gained seven top-five hits and lost one. Five gains came from charset-normalizer. Twelve targets still missed the top five. The questions were written with source knowledge and now serve as regression tests. These numbers measure source lookup only. [Method and per-package results](docs/evaluation-21.md) · [Raw ranks](docs/portfolio/phase21-results.json)
 
-**Can it find code from a description alone?** On a separate [18-question diagnostic](docs/portfolio/description-results.json) covering IDNA, PyYAML and websockets, offline v10 ranked 7 targets first on both routes. V15 ranked 6 first in direct search and 5 in workspace selection. Both routes found 10 targets in the first ten with v10 and 12 with v15. We retain v10 as the default. The [method and reproduction steps](docs/verification.md) explain why this small comparison cannot establish a general winner.
+**Live investigation.** In one LangChain Core trial, Gemini located and cited the definition of `trim_messages`. Earlier attempts encountered a provider error and rejected citations. This is a debugging example. There is no measured live repair success rate.
 
-**Experimental prose search.** On 56 description-only questions across 11 Python packages, v18 placed the definition in the first five direct results 41 times, compared with 35 for v15 and 31 for v10. On the 18 new questions, v18 gained two top-five hits over v15 and lost one first-place hit. [Inspect the results and large-tree failures](docs/prose.md) before choosing a mode.
+**Repair checks.** In ten scripted runs across five cases and two retrieval paths, eight proposals passed and two deliberately incomplete fixes went to human review. Scripts supply the proposed edits, so this tests verification and control flow. [Recovery fixtures](docs/agent-recovery.md)
 
-**Optional local semantic search.** [GrepAI via MCP](docs/grepai.md) adds an independently indexed source of candidates to direct and workspace searches. The comparison checks the real MCP route and records misses and latency. The v18 numbers above do not measure this integration.
-
-**Checking proposed fixes.** Five scripted scenarios exercise both retrieval paths. The expected outcomes are eight accepted repairs and two deliberate rejections where a proposed fix misses a boundary case. This tests workflow behavior with zero model calls. Live model repair accuracy remains unmeasured.
+**Why keep a lexical default?** In a separate 18-question developer trial on packaging, redis-py and Pydantic, adding GrepAI via MCP left top-five hits unchanged at 4/18 on both direct and workspace paths. This observation comes from local run logs. The raw transfer reports are outside this repository. [Semantic search](docs/grepai.md) · [Graph retrieval](docs/graph-retrieval.md) · [Earlier ranking comparisons](docs/prose.md) · [Release audit](docs/release-audit.md)
 
 ## Quick start
 
@@ -143,6 +133,10 @@ REPOPILOT_ALLOW_PAID=0 bash start_studio.sh
 Open the private loopback URL printed by the launcher (do not share its session key). The launcher builds the frontend when necessary and can use already-configured local storage. For the reproducible full system setup, start Docker and run verification before launching Studio.
 
 ```bash
+# Focused development checks, then optional ranking comparisons
+bash scripts/check_retrieval.sh quick
+bash scripts/check_retrieval.sh release
+
 # Local integration checks
 bash verify.sh
 

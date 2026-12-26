@@ -24,6 +24,7 @@ from app.graph.verification import accepted, verdict
 from app.llm.base import ModelProvider
 from app.llm.resume import Resume
 from app.memory.store import Store
+from app.rag import modes
 from app.rag.retriever import Retriever
 from app.repository.index import RepositoryIndex
 from app.sandbox.docker import DockerRunner
@@ -89,7 +90,7 @@ def build_workflow(
                 gather, repo, state, min(budget, 16000), **search_options
             )
         source = repo
-        if os.getenv("REPOPILOT_RETRIEVAL") in {"v18", "v19"}:
+        if modes.uses_prose():
             from app.rag.shortlist import focus
 
             source = await asyncio.to_thread(focus, repo, state["issue"])

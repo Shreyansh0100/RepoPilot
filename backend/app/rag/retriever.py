@@ -1,11 +1,11 @@
 """Commit-scoped retrieval with exact cosine search and reciprocal rank fusion."""
 
-import os
 from bisect import bisect_left
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from app.core.exceptions import ExternalServiceError, ValidationError
+from app.rag import modes
 from app.rag.chunker import CodeChunk, CodeChunker
 from app.rag.embeddings import Encoder, SparseIndex, encode, normalize
 from app.rag.ranking import CodeSignals, definitions
@@ -43,11 +43,11 @@ class Retriever:
         self.chunks: list[CodeChunk] = []
         self.skipped = 0
         if mode is None:
-            mode = ("v11" if enhanced else "v10") if enhanced is not None else os.getenv("REPOPILOT_RETRIEVAL", "v10")
-        if mode == "v19" and not baseline:
+            mode = ("v11" if enhanced else "v10") if enhanced is not None else modes.configured()
+        if mode in modes.MCP and not baseline:
             self.source = index
         self.relations = None
-        if mode in {"v14", "v15", "v18", "v19"} and not baseline:
+        if mode in modes.RELATIONS and not baseline:
             from app.rag.relationships import Relations
 
             self.relations = Relations(self.chunks)
@@ -95,17 +95,17 @@ class Retriever:
         self.sparse = SparseIndex(docs)
         from app.rag.fields import FieldIndex
 
-        enhanced = mode in {"v11", "v12", "v14", "v15", "v18", "v19"}
+        enhanced = mode in modes.FIELDS
         self.enhanced = enhanced and not baseline
         self.fields = FieldIndex(self.chunks, self.code.symbols) if self.enhanced else None
         self.mode = mode if self.enhanced else "v10"
         self.hybrid = None
-        if self.mode in {"v12", "v14", "v15", "v18", "v19"}:
+        if self.mode in modes.HYBRID:
             from app.rag.hybrid import HybridIndex
 
             self.hybrid = HybridIndex(self.chunks, self.code.symbols, semantic_cache)
         self.anchors = None
-        if self.mode in {"v15", "v18", "v19"}:
+        if self.mode in modes.ANCHORS:
             from app.rag.anchors import AnchorIndex
 
             self.anchors = AnchorIndex(self.chunks, self.hybrid)
@@ -118,11 +118,11 @@ class Retriever:
         hits = self.search_legacy(query, 40 if self.hybrid else k)
         if self.hybrid:
             hits = self.hybrid.rank(query, hits)
-        if self.mode in {"v18", "v19"}:
+        if self.mode in modes.PROSE:
             from app.rag.prose import rerank
 
             hits = rerank(self, query, hits)
-        if self.mode == "v19":
+        if self.mode in modes.MCP:
             from app.rag.grepai import fuse
 
             hits = fuse(self, query, hits)

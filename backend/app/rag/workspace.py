@@ -9,6 +9,7 @@ from contextlib import closing
 from dataclasses import asdict
 from pathlib import Path, PurePosixPath
 
+from app.rag import modes
 from app.rag.chunker import CodeChunk
 from app.rag.embeddings import encode
 from app.rag.retriever import Retriever
@@ -97,9 +98,7 @@ def gather(repo, state, budget, encoder=None, cache: Path | None = None):
 
     view = copy(repo)
     view.files = {p: repo.files[p] for p in order}
-    import os
-
-    if os.getenv("REPOPILOT_RETRIEVAL") in {"v18", "v19"}:
+    if modes.uses_prose():
         from app.rag.shortlist import focus
 
         view = focus(view, issue)
