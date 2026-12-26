@@ -10,6 +10,8 @@ Built with Python, FastAPI, LangGraph, React, TypeScript, PostgreSQL, Redis and 
 
 **Try the failure case.** The [signed delta and boundary examples](docs/agent-recovery.md) show how the system handles a test that passes too easily and a patch that passes its own test while missing a requirement. The [verification guide](docs/verification.md) explains which checks ran.
 
+**Walk through a Python repair.** The [hosted walkthrough guide](docs/release-22.md) explains the public `/showcase` page and its access boundary. The page uses a scripted session-expiry fixture. Local Studio distinguishes retrieved excerpts from those the model actually cited.
+
 ## What to look for
 
 - **Follow a Python investigation.** The [experimental local workflow](docs/investigation.md) lets Gemini request committed source, check callers and gather exact quotes before proposing a patch. A scripted example runs without credentials.
@@ -105,6 +107,8 @@ flowchart TD
 The diagram is the logical progression. Every worker actually returns to the supervisor, which uses the shared workflow state to choose the next node. Each run can request at most three repairs; exhausted budgets and errors terminate instead of looping indefinitely.
 
 ## Evaluation
+
+**Python investigation.** In a frozen offline comparison across four Python packages, the investigator found the labeled definition in the first five results for **20 of 32** questions, up from 14. Median cold search time increased from 167 to 256 ms. [Method, misses and per-query results](docs/evaluation-21.md).
 
 **Finding the right source.** A paired evaluation used 132 questions across locked snapshots of AnyIO, Pluggy, Tenacity, urllib3 and Uvicorn. A hit means the first chunk includes the target line. Direct search and agent workspace selection use the same questions.
 

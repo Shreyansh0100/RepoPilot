@@ -58,7 +58,9 @@ def locations(data, kind):
 
 
 class Toolkit:
-    def __init__(self, repo, issue):
+    def __init__(self, repo, issue, *, optimized=True, external=True):
+        self.optimized = optimized
+        self.external = external
         self.repo = copy(repo)
         self.repo.files = {p: repo.files[p] for p in paths(repo, issue)}
         self.partial = repo.truncated
@@ -115,7 +117,18 @@ class Toolkit:
             return []
         return [CodeChunk(p, "".join(lines[line - 1 : end]), line, end)]
 
+    @cached_property
+    def intent(self):
+        from app.investigation.intent import IntentIndex
+
+        self.load()
+        index = IntentIndex(self.sources)
+        self.partial |= index.partial
+        return index
+
     def remote(self, kind, arg):
+        if not self.external:
+            return [], "offline"
         try:
             root, manifest = grepai_index.ready(self.repo.commit)
             rows = (
@@ -224,6 +237,12 @@ class Toolkit:
                     return anchors, "ast_symbol", []
         if kind in {"search", "callers", "callees"}:
             hits, route = self.remote(kind, arg)
+            if self.optimized and kind == "search" and len(arg.split()) >= 2:
+                from app.investigation.intent import interleave
+
+                local = self.intent.search(arg)
+                if local:
+                    return interleave(local, hits), "intent+mcp" if hits else "intent/" + route, []
             if hits:
                 return hits, "mcp", []
             reason = "no_verified_hits" if route == "mcp" else route

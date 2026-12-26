@@ -648,20 +648,34 @@ export function RunView({
           )}
         </div>
       </div>
-      {run && (run.error || run.feedback) && (
+      {run && (run.error || run.feedback || run.hint) && (
         <div className="notice">
           {run.error || run.feedback} {run.hint}
         </div>
       )}
       {run?.investigation && (
-        <details open>
-          <summary>Python investigation · {run.investigation.decisions} decisions · {run.investigation.stop}</summary>
-          {run.investigation.partial && <p>Partial repository coverage</p>}
-          <ol>{run.investigation.steps.map((s,i) =>
-            <li key={i}><strong>{s.tool}</strong> · {s.check} · {s.route || s.result}
-              {s.ids.length > 0 && " · evidence " + s.ids.join(", ")}
-            </li>)}</ol>
-        </details>
+        <section className="invest22" aria-label="Python investigation">
+          <div><strong>Python investigation</strong><span>{run.investigation.stop.replaceAll("_"," ")}</span></div>
+          <p>{run.investigation.decisions} decisions · {run.finding?.citations.length ?? 0} cited of {run.evidence?.length ?? 0} excerpts · {run.investigation.bytes ?? 0} bytes</p>
+          {run.investigation.citation_failures?.map(f => <p role="note" key={f.turn}>Turn {f.turn} · Citation rejected · {f.reason.replaceAll("_"," ")}</p>)}
+          {run.investigation.partial && <p role="note">Partial coverage · files or relationships may be missing.</p>}
+          {run.finding && <p>{run.finding.diagnosis}</p>}
+          <details open><summary>Investigation steps</summary>
+            <ol>{run.investigation.steps.map((s,i) =>
+              <li key={i}><strong>{s.tool}</strong> · {s.check}
+                <small>{[s.route,s.result,s.ids.length ? "Evidence " + s.ids.join(", ") : ""].filter(Boolean).join(" · ")}</small>
+              </li>)}</ol>
+          </details>
+          {!!run.evidence?.length && <details><summary>Compare citations with all retrieved excerpts</summary>
+            {run.evidence.map(e => <div className="quote22" key={e.id}>
+              <b>{run.finding?.citations.includes(e.id) ? "Cited" : "Retrieved only"} #{e.id}</b>
+              <code>{e.file_path} · {e.start_line}–{e.end_line}</code>
+              {run.investigation?.spans?.filter(s => s.id === e.id).map(s => <small key={s.id}>Selected lines {s.start}–{s.end}</small>)}
+              {run.investigation?.quotes?.[e.id] && <pre>{run.investigation.quotes[e.id]}</pre>}
+            </div>)}
+            <p>Matching quotes confirm source text. Review whether they support the conclusion.</p>
+          </details>}
+        </section>
       )}
       {run?.retrieval && (
         <section className="coverage">

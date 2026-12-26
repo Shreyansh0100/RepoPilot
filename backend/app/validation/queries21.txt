@@ -1,0 +1,32 @@
+coverage/files.py|find_python_files|Where do we walk a directory tree to discover importable Python modules?
+coverage/files.py|globs_to_regex|How are multiple shell wildcard patterns combined into a single regular expression?
+coverage/files.py|flat_rootname|Where is a source path turned into a safe report filename without nested directories?
+coverage/misc.py|substitute_variables|How are environment placeholders expanded in a configuration string?
+coverage/misc.py|human_sorted|Sort filenames so that numbered items appear in natural numeric order
+coverage/data.py|combine_parallel_data|Where are measurement files from concurrent workers merged into a single result?
+coverage/results.py|should_fail_under|How is the minimum acceptable coverage percentage enforced when rounding matters?
+coverage/results.py|format_lines|Where are consecutive missing line numbers condensed into ranges for display?
+tiktoken/core.py|decode_with_offsets|How can I recover text and the starting character position of each token?
+tiktoken/core.py|encode_ordinary_batch|Where are multiple strings tokenized concurrently while ignoring special markers?
+tiktoken/core.py|decode_single_token_bytes|How do I recover raw bytes for one token without losing invalid UTF sequences?
+tiktoken/core.py|encode_with_unstable|Where are alternative token completions returned for a prefix that might still change?
+tiktoken/model.py|encoding_name_for_model|Where does a model version prefix determine which tokenizer name to use?
+tiktoken/registry.py|_find_constructors|How does the registry discover plugins and reject duplicate encoding registrations?
+tiktoken/load.py|read_file_cached|Where are downloaded resources reused from disk and replaced after a hash mismatch?
+tiktoken/load.py|load_tiktoken_bpe|Read token ranks from a file containing base64 encoded byte sequences
+charset_normalizer/api.py|is_binary|How does the library decide whether an input looks like binary data instead of text?
+charset_normalizer/utils.py|any_specified_encoding|Where is a declared character encoding extracted from the beginning of a document?
+charset_normalizer/utils.py|identify_sig_or_bom|Detect a byte order mark and return the corresponding encoding
+charset_normalizer/utils.py|remove_accent|How are accented characters reduced to their base letter?
+charset_normalizer/utils.py|is_unprintable|Determine whether a character is an invisible control that should count as noise
+charset_normalizer/utils.py|iana_name|How are encoding aliases mapped to a canonical codec name?
+charset_normalizer/models.py|best|Where can I retrieve the highest ranked match from the collection?
+charset_normalizer/models.py|output|Where is the decoded text converted back to bytes in a requested encoding?
+langchain_core/messages/utils.py|trim_messages|How is conversation history shortened to fit within a token budget?
+langchain_core/messages/utils.py|merge_message_runs|Where are adjacent chat messages of the same type combined?
+langchain_core/messages/utils.py|filter_messages|Select chat entries using allowed names and excluded message identifiers
+langchain_core/messages/utils.py|count_tokens_approximately|Estimate chat token usage without invoking the actual tokenizer
+langchain_core/utils/json.py|parse_partial_json|How can an unfinished JSON response be read when closing braces are missing?
+langchain_core/prompts/string.py|get_template_variables|Where does a prompt determine which input variables its template requires?
+langchain_core/runnables/config.py|merge_configs|How are callback lists and metadata from different runnable configurations combined?
+langchain_core/messages/utils.py|message_chunk_to_message|Where is a streamed chat fragment converted into a complete message object?

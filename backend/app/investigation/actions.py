@@ -16,7 +16,7 @@ TOOLS = {
     "callees": "Inspect functions called by a named Python function.",
     "imports": "Read import statements in an exact Python path.",
     "read": "Read the exact repository-relative Python path starting at the given 1-based line.",
-    "finish": "Return a supported diagnosis with matching evidence IDs and one exact source quote per ID.",
+    "finish": "Return a supported diagnosis with matching evidence IDs and one inclusive absolute source line range per ID.",
     "abstain": "Escalate when the available code does not support a conclusion.",
 }
 
@@ -39,6 +39,7 @@ class Action(BaseModel):
     check: str = Field(min_length=1, max_length=160)
     line: int = Field(default=1, ge=1, le=2_000_000)
     citations: list[int] = Field(default_factory=list, max_length=6)
+    spans: list | None = None
     quotes: list[str] = Field(default_factory=list, max_length=6)
 
     @model_validator(mode="after")
@@ -47,7 +48,7 @@ class Action(BaseModel):
             raise ValueError("Long tool argument")
         if self.tool != "read" and self.line != 1:
             raise ValueError("Unexpected position")
-        if self.tool != "finish" and (self.citations or self.quotes):
+        if self.tool != "finish" and (self.citations or self.quotes or self.spans is not None):
             raise ValueError("Unexpected evidence")
         if any(ord(c) < 32 or 0xD800 <= ord(c) <= 0xDFFF for c in self.argument + self.check):
             raise ValueError("Invalid action text")
@@ -74,11 +75,16 @@ def declarations():
         if name == "read":
             params["line"] = {"type": "integer", "description": "First source line (1-based)"}
         if name == "finish":
-            params["citations"] = {"type": "array", "items": {"type": "integer"}}
-            params["quotes"] = {
+            params["spans"] = {
                 "type": "array",
-                "items": {"type": "string"},
-                "description": "One verbatim source excerpt of 4 to 180 characters per citation in order.",
+                "minItems": 1,
+                "maxItems": 6,
+                "description": "One range per evidence ID. Use absolute printed line numbers. Prefer concise ranges within the selected excerpt.",
+                "items": {
+                    "type": "object",
+                    "properties": {k: {"type": "integer"} for k in ("id", "start", "end")},
+                    "required": ["id", "start", "end"],
+                },
             }
         result.append(
             types.FunctionDeclaration(
@@ -120,6 +126,14 @@ def decode(response):
 
     if "line" in args:
         args["line"] = integer(args["line"])
-    if isinstance(args.get("citations"), list):
-        args["citations"] = [integer(i) for i in args["citations"]]
+    if calls[0].name == "finish":
+        spans = args.get("spans")
+        if not isinstance(spans, list) or "quotes" in args or "citations" in args:
+            spans = []
+        args.pop("citations", None)
+        args.pop("quotes", None)
+        args["spans"] = [
+            {k: integer(v) for k, v in row.items()} if isinstance(row, dict) else None
+            for row in spans[:7]
+        ]
     return Action.model_validate({"tool": calls[0].name, **args})

@@ -73,6 +73,10 @@ export interface Run {
   verification?: "blocked" | "unexecuted" | "regression_passed" | "acceptance_passed";
   patch?: string;
   investigation?: {
+    spans?: {id:number;start:number;end:number}[];
+    citation_failures?: {turn:number;reason:string}[];
+    quotes?: Record<string,string>;
+    bytes?: number;
     stop: string;
     decisions: number;
     partial?: boolean;

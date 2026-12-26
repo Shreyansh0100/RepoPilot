@@ -129,14 +129,11 @@ def test_external_locator(repo, monkeypatch, kind):
 
 
 async def test_retry_and_dedup(repo):
-    r = await investigate(
-        repo, STATE, model(READ, READ, finish(4), finish(q="invented"), finish()), 8000
-    )
+    r = await investigate(repo, STATE, model(READ, READ, finish(4), finish()), 8000)
     assert r["finding"]["citations"] == [1]
     assert [s["result"] for s in r["investigation"]["steps"]] == [
         "found",
         "duplicate",
-        "invalid_citations",
         "invalid_citations",
     ]
 
@@ -389,7 +386,7 @@ async def test_model_must_decide(repo):
             if self.rounds == 1:
                 return act("search", "is_session_valid")
             assert "search" not in names
-            if self.rounds == 6:
+            if self.rounds == 4:
                 assert names == {"finish", "abstain"}
                 return finish()
             return act("files", str(self.rounds))
@@ -400,7 +397,9 @@ async def test_model_must_decide(repo):
 
 
 async def test_final_quote_still_checked(repo):
-    r = await investigate(repo, STATE, model(*([READ] * 5), finish(q="never appeared")), 8000)
+    r = await investigate(
+        repo, STATE, model(READ, finish(q="never appeared"), finish(q="never appeared")), 8000
+    )
     assert r["investigation"]["stop"] == "invalid_citations" and "finding" not in r
 
 

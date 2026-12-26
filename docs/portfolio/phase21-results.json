@@ -1,0 +1,559 @@
+{
+  "overall": {
+    "v20": {
+      "n": 32,
+      "hits@1": 7,
+      "hits@3": 12,
+      "hits@5": 14,
+      "hits@8": 15,
+      "mrr@8": 0.306
+    },
+    "v21": {
+      "n": 32,
+      "hits@1": 11,
+      "hits@3": 14,
+      "hits@5": 20,
+      "hits@8": 23,
+      "mrr@8": 0.4357
+    },
+    "wins@5": 7,
+    "losses@5": 1,
+    "paired_sign_p": 0.07031
+  },
+  "packages": {
+    "coverage": {
+      "v20": {
+        "n": 8,
+        "hits@1": 1,
+        "hits@3": 3,
+        "hits@5": 4,
+        "hits@8": 4,
+        "mrr@8": 0.2604
+      },
+      "v21": {
+        "n": 8,
+        "hits@1": 2,
+        "hits@3": 4,
+        "hits@5": 4,
+        "hits@8": 4,
+        "mrr@8": 0.3542
+      },
+      "wins@5": 0,
+      "losses@5": 0,
+      "paired_sign_p": 1
+    },
+    "tiktoken": {
+      "v20": {
+        "n": 8,
+        "hits@1": 5,
+        "hits@3": 6,
+        "hits@5": 7,
+        "hits@8": 7,
+        "mrr@8": 0.7188
+      },
+      "v21": {
+        "n": 8,
+        "hits@1": 6,
+        "hits@3": 6,
+        "hits@5": 7,
+        "hits@8": 7,
+        "mrr@8": 0.7812
+      },
+      "wins@5": 0,
+      "losses@5": 0,
+      "paired_sign_p": 1
+    },
+    "charset_normalizer": {
+      "v20": {
+        "n": 8,
+        "hits@1": 0,
+        "hits@3": 1,
+        "hits@5": 1,
+        "hits@8": 2,
+        "mrr@8": 0.0573
+      },
+      "v21": {
+        "n": 8,
+        "hits@1": 2,
+        "hits@3": 3,
+        "hits@5": 6,
+        "hits@8": 6,
+        "mrr@8": 0.3854
+      },
+      "wins@5": 5,
+      "losses@5": 0,
+      "paired_sign_p": 0.0625
+    },
+    "langchain_core": {
+      "v20": {
+        "n": 8,
+        "hits@1": 1,
+        "hits@3": 2,
+        "hits@5": 2,
+        "hits@8": 2,
+        "mrr@8": 0.1875
+      },
+      "v21": {
+        "n": 8,
+        "hits@1": 1,
+        "hits@3": 1,
+        "hits@5": 3,
+        "hits@8": 6,
+        "mrr@8": 0.2219
+      },
+      "wins@5": 2,
+      "losses@5": 1,
+      "paired_sign_p": 1
+    }
+  },
+  "cold_median_ms": {
+    "v20": 167.04,
+    "v21": 256.31
+  },
+  "rows": [
+    {
+      "package": "coverage",
+      "target": "coverage/files.py:561",
+      "question": "Where do we walk a directory tree to discover importable Python modules?",
+      "v20_ms": 241.4,
+      "v20": 1,
+      "v20_route": "lexical/offline",
+      "v20_partial": false,
+      "v21_ms": 384.06,
+      "v21": 1,
+      "v21_route": "intent/offline",
+      "v21_partial": false
+    },
+    {
+      "package": "coverage",
+      "target": "coverage/files.py:385",
+      "question": "How are multiple shell wildcard patterns combined into a single regular expression?",
+      "v21_ms": 429.81,
+      "v21": null,
+      "v21_route": "intent/offline",
+      "v21_partial": false,
+      "v20_ms": 285.53,
+      "v20": null,
+      "v20_route": "lexical/offline",
+      "v20_partial": false
+    },
+    {
+      "package": "coverage",
+      "target": "coverage/files.py:90",
+      "question": "Where is a source path turned into a safe report filename without nested directories?",
+      "v20_ms": 311.63,
+      "v20": null,
+      "v20_route": "lexical/offline",
+      "v20_partial": false,
+      "v21_ms": 445.89,
+      "v21": null,
+      "v21_route": "intent/offline",
+      "v21_partial": false
+    },
+    {
+      "package": "coverage",
+      "target": "coverage/misc.py:226",
+      "question": "How are environment placeholders expanded in a configuration string?",
+      "v21_ms": 405.29,
+      "v21": null,
+      "v21_route": "intent/offline",
+      "v21_partial": false,
+      "v20_ms": 312.58,
+      "v20": null,
+      "v20_route": "lexical/offline",
+      "v20_partial": false
+    },
+    {
+      "package": "coverage",
+      "target": "coverage/misc.py:326",
+      "question": "Sort filenames so that numbered items appear in natural numeric order",
+      "v20_ms": 248.72,
+      "v20": 2,
+      "v20_route": "lexical/offline",
+      "v20_partial": false,
+      "v21_ms": 433.55,
+      "v21": 1,
+      "v21_route": "intent/offline",
+      "v21_partial": false
+    },
+    {
+      "package": "coverage",
+      "target": "coverage/data.py:134",
+      "question": "Where are measurement files from concurrent workers merged into a single result?",
+      "v21_ms": 410.62,
+      "v21": null,
+      "v21_route": "intent/offline",
+      "v21_partial": false,
+      "v20_ms": 260.91,
+      "v20": null,
+      "v20_route": "lexical/offline",
+      "v20_partial": false
+    },
+    {
+      "package": "coverage",
+      "target": "coverage/results.py:495",
+      "question": "How is the minimum acceptable coverage percentage enforced when rounding matters?",
+      "v20_ms": 245.3,
+      "v20": 3,
+      "v20_route": "lexical/offline",
+      "v20_partial": false,
+      "v21_ms": 425.96,
+      "v21": 3,
+      "v21_route": "intent/offline",
+      "v21_partial": false
+    },
+    {
+      "package": "coverage",
+      "target": "coverage/results.py:452",
+      "question": "Where are consecutive missing line numbers condensed into ranges for display?",
+      "v21_ms": 392.31,
+      "v21": 2,
+      "v21_route": "intent/offline",
+      "v21_partial": false,
+      "v20_ms": 307.15,
+      "v20": 4,
+      "v20_route": "lexical/offline",
+      "v20_partial": false
+    },
+    {
+      "package": "tiktoken",
+      "target": "tiktoken/core.py:312",
+      "question": "How can I recover text and the starting character position of each token?",
+      "v20_ms": 17.98,
+      "v20": 1,
+      "v20_route": "lexical/offline",
+      "v20_partial": false,
+      "v21_ms": 24.9,
+      "v21": 1,
+      "v21_route": "intent/offline",
+      "v21_partial": false
+    },
+    {
+      "package": "tiktoken",
+      "target": "tiktoken/core.py:164",
+      "question": "Where are multiple strings tokenized concurrently while ignoring special markers?",
+      "v21_ms": 23.99,
+      "v21": 1,
+      "v21_route": "intent/offline",
+      "v21_partial": false,
+      "v20_ms": 15.11,
+      "v20": 2,
+      "v20_route": "lexical/offline",
+      "v20_partial": false
+    },
+    {
+      "package": "tiktoken",
+      "target": "tiktoken/core.py:289",
+      "question": "How do I recover raw bytes for one token without losing invalid UTF sequences?",
+      "v20_ms": 20.73,
+      "v20": null,
+      "v20_route": "lexical/offline",
+      "v20_partial": false,
+      "v21_ms": 29.72,
+      "v21": null,
+      "v21_route": "intent/offline",
+      "v21_partial": false
+    },
+    {
+      "package": "tiktoken",
+      "target": "tiktoken/core.py:208",
+      "question": "Where are alternative token completions returned for a prefix that might still change?",
+      "v21_ms": 22.69,
+      "v21": 1,
+      "v21_route": "intent/offline",
+      "v21_partial": false,
+      "v20_ms": 15.62,
+      "v20": 1,
+      "v20_route": "lexical/offline",
+      "v20_partial": false
+    },
+    {
+      "package": "tiktoken",
+      "target": "tiktoken/model.py:88",
+      "question": "Where does a model version prefix determine which tokenizer name to use?",
+      "v20_ms": 16.33,
+      "v20": 1,
+      "v20_route": "lexical/offline",
+      "v20_partial": false,
+      "v21_ms": 26.13,
+      "v21": 1,
+      "v21_route": "intent/offline",
+      "v21_partial": false
+    },
+    {
+      "package": "tiktoken",
+      "target": "tiktoken/registry.py:33",
+      "question": "How does the registry discover plugins and reject duplicate encoding registrations?",
+      "v21_ms": 29.61,
+      "v21": 1,
+      "v21_route": "intent/offline",
+      "v21_partial": false,
+      "v20_ms": 19.94,
+      "v20": 1,
+      "v20_route": "lexical/offline",
+      "v20_partial": false
+    },
+    {
+      "package": "tiktoken",
+      "target": "tiktoken/load.py:35",
+      "question": "Where are downloaded resources reused from disk and replaced after a hash mismatch?",
+      "v20_ms": 15.42,
+      "v20": 1,
+      "v20_route": "lexical/offline",
+      "v20_partial": false,
+      "v21_ms": 25.48,
+      "v21": 1,
+      "v21_route": "intent/offline",
+      "v21_partial": false
+    },
+    {
+      "package": "tiktoken",
+      "target": "tiktoken/load.py:159",
+      "question": "Read token ranks from a file containing base64 encoded byte sequences",
+      "v21_ms": 24.96,
+      "v21": 4,
+      "v21_route": "intent/offline",
+      "v21_partial": false,
+      "v20_ms": 15.42,
+      "v20": 4,
+      "v20_route": "lexical/offline",
+      "v20_partial": false
+    },
+    {
+      "package": "charset_normalizer",
+      "target": "charset_normalizer/api.py:854",
+      "question": "How does the library decide whether an input looks like binary data instead of text?",
+      "v20_ms": 87.84,
+      "v20": 3,
+      "v20_route": "lexical/offline",
+      "v20_partial": false,
+      "v21_ms": 81.56,
+      "v21": 1,
+      "v21_route": "intent/offline",
+      "v21_partial": false
+    },
+    {
+      "package": "charset_normalizer",
+      "target": "charset_normalizer/utils.py:229",
+      "question": "Where is a declared character encoding extracted from the beginning of a document?",
+      "v21_ms": 83.58,
+      "v21": 1,
+      "v21_route": "intent/offline",
+      "v21_partial": false,
+      "v20_ms": 82.75,
+      "v20": null,
+      "v20_route": "lexical/offline",
+      "v20_partial": false
+    },
+    {
+      "package": "charset_normalizer",
+      "target": "charset_normalizer/utils.py:262",
+      "question": "Detect a byte order mark and return the corresponding encoding",
+      "v20_ms": 92.68,
+      "v20": 8,
+      "v20_route": "lexical/offline",
+      "v20_partial": false,
+      "v21_ms": 92.39,
+      "v21": 3,
+      "v21_route": "intent/offline",
+      "v21_partial": false
+    },
+    {
+      "package": "charset_normalizer",
+      "target": "charset_normalizer/utils.py:89",
+      "question": "How are accented characters reduced to their base letter?",
+      "v21_ms": 128.56,
+      "v21": 4,
+      "v21_route": "intent/offline",
+      "v21_partial": false,
+      "v20_ms": 70.76,
+      "v20": null,
+      "v20_route": "lexical/offline",
+      "v20_partial": false
+    },
+    {
+      "package": "charset_normalizer",
+      "target": "charset_normalizer/utils.py:219",
+      "question": "Determine whether a character is an invisible control that should count as noise",
+      "v20_ms": 67.04,
+      "v20": null,
+      "v20_route": "lexical/offline",
+      "v20_partial": false,
+      "v21_ms": 75.4,
+      "v21": null,
+      "v21_route": "intent/offline",
+      "v21_partial": false
+    },
+    {
+      "package": "charset_normalizer",
+      "target": "charset_normalizer/utils.py:284",
+      "question": "How are encoding aliases mapped to a canonical codec name?",
+      "v21_ms": 89.0,
+      "v21": 4,
+      "v21_route": "intent/offline",
+      "v21_partial": false,
+      "v20_ms": 78.92,
+      "v20": null,
+      "v20_route": "lexical/offline",
+      "v20_partial": false
+    },
+    {
+      "package": "charset_normalizer",
+      "target": "charset_normalizer/models.py:321",
+      "question": "Where can I retrieve the highest ranked match from the collection?",
+      "v20_ms": 84.12,
+      "v20": null,
+      "v20_route": "lexical/offline",
+      "v20_partial": false,
+      "v21_ms": 85.33,
+      "v21": null,
+      "v21_route": "intent/offline",
+      "v21_partial": false
+    },
+    {
+      "package": "charset_normalizer",
+      "target": "charset_normalizer/models.py:225",
+      "question": "Where is the decoded text converted back to bytes in a requested encoding?",
+      "v21_ms": 122.35,
+      "v21": 4,
+      "v21_route": "intent/offline",
+      "v21_partial": false,
+      "v20_ms": 83.61,
+      "v20": null,
+      "v20_route": "lexical/offline",
+      "v20_partial": false
+    },
+    {
+      "package": "langchain_core",
+      "target": "langchain_core/messages/utils.py:1191",
+      "question": "How is conversation history shortened to fit within a token budget?",
+      "v20_ms": 1099.9,
+      "v20": null,
+      "v20_route": "lexical/offline",
+      "v20_partial": true,
+      "v21_ms": 1736.92,
+      "v21": 8,
+      "v21_route": "intent/offline",
+      "v21_partial": false
+    },
+    {
+      "package": "langchain_core",
+      "target": "langchain_core/messages/utils.py:1060",
+      "question": "Where are adjacent chat messages of the same type combined?",
+      "v21_ms": 1550.54,
+      "v21": 8,
+      "v21_route": "intent/offline",
+      "v21_partial": false,
+      "v20_ms": 943.77,
+      "v20": null,
+      "v20_route": "lexical/offline",
+      "v20_partial": true
+    },
+    {
+      "package": "langchain_core",
+      "target": "langchain_core/messages/utils.py:915",
+      "question": "Select chat entries using allowed names and excluded message identifiers",
+      "v20_ms": 957.73,
+      "v20": null,
+      "v20_route": "lexical/offline",
+      "v20_partial": true,
+      "v21_ms": 1457.24,
+      "v21": 5,
+      "v21_route": "intent/offline",
+      "v21_partial": false
+    },
+    {
+      "package": "langchain_core",
+      "target": "langchain_core/messages/utils.py:2307",
+      "question": "Estimate chat token usage without invoking the actual tokenizer",
+      "v21_ms": 1804.85,
+      "v21": 5,
+      "v21_route": "intent/offline",
+      "v21_partial": false,
+      "v20_ms": 1105.4,
+      "v20": null,
+      "v20_route": "lexical/offline",
+      "v20_partial": true
+    },
+    {
+      "package": "langchain_core",
+      "target": "langchain_core/utils/json.py:60",
+      "question": "How can an unfinished JSON response be read when closing braces are missing?",
+      "v20_ms": 1105.44,
+      "v20": 1,
+      "v20_route": "lexical/offline",
+      "v20_partial": true,
+      "v21_ms": 1717.51,
+      "v21": 1,
+      "v21_route": "intent/offline",
+      "v21_partial": false
+    },
+    {
+      "package": "langchain_core",
+      "target": "langchain_core/prompts/string.py:298",
+      "question": "Where does a prompt determine which input variables its template requires?",
+      "v21_ms": 1555.7,
+      "v21": null,
+      "v21_route": "intent/offline",
+      "v21_partial": false,
+      "v20_ms": 1024.52,
+      "v20": null,
+      "v20_route": "lexical/offline",
+      "v20_partial": true
+    },
+    {
+      "package": "langchain_core",
+      "target": "langchain_core/runnables/config.py:431",
+      "question": "How are callback lists and metadata from different runnable configurations combined?",
+      "v20_ms": 1090.98,
+      "v20": 2,
+      "v20_route": "lexical/offline",
+      "v20_partial": true,
+      "v21_ms": 1744.6,
+      "v21": 8,
+      "v21_route": "intent/offline",
+      "v21_partial": false
+    },
+    {
+      "package": "langchain_core",
+      "target": "langchain_core/messages/utils.py:575",
+      "question": "Where is a streamed chat fragment converted into a complete message object?",
+      "v21_ms": 1668.34,
+      "v21": null,
+      "v21_route": "intent/offline",
+      "v21_partial": false,
+      "v20_ms": 1326.37,
+      "v20": null,
+      "v20_route": "lexical/offline",
+      "v20_partial": true
+    }
+  ],
+  "manifest": {
+    "packages": {
+      "coverage": {
+        "version": "7.18.0",
+        "files": 44,
+        "digest": "a8afbdb2db453c179f9451301b4a95bc46c32c971d6cf4046e92911627712f02"
+      },
+      "tiktoken": {
+        "version": "0.14.0",
+        "files": 6,
+        "digest": "3d01770d3a7a77cbfaa5283e350e14a5734b6eeb511caea5713d05ce28b320e4"
+      },
+      "charset_normalizer": {
+        "version": "3.5.3",
+        "files": 12,
+        "digest": "54de28946af80954fac363e9b52382c3ed5451a18bb344a93679d38b2e7eaef6"
+      },
+      "langchain_core": {
+        "version": "1.9.1",
+        "files": 188,
+        "digest": "61d83f09fdcf9d94459ab02ac953da4ba30da93f4fc713b4a1cab53095400802"
+      }
+    },
+    "questions": "d20dd106927a85a17f145f7a0fa0d0194ed227e5bf835bc3d84f005c03cb6960",
+    "primary": "hits@5",
+    "minimum_delta": 1,
+    "max_top1_loss": 0
+  }
+}

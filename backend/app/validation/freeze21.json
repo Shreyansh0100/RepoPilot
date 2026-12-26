@@ -1,0 +1,28 @@
+{
+  "packages": {
+    "coverage": {
+      "version": "7.18.0",
+      "files": 44,
+      "digest": "a8afbdb2db453c179f9451301b4a95bc46c32c971d6cf4046e92911627712f02"
+    },
+    "tiktoken": {
+      "version": "0.14.0",
+      "files": 6,
+      "digest": "3d01770d3a7a77cbfaa5283e350e14a5734b6eeb511caea5713d05ce28b320e4"
+    },
+    "charset_normalizer": {
+      "version": "3.5.3",
+      "files": 12,
+      "digest": "54de28946af80954fac363e9b52382c3ed5451a18bb344a93679d38b2e7eaef6"
+    },
+    "langchain_core": {
+      "version": "1.9.1",
+      "files": 188,
+      "digest": "61d83f09fdcf9d94459ab02ac953da4ba30da93f4fc713b4a1cab53095400802"
+    }
+  },
+  "questions": "d20dd106927a85a17f145f7a0fa0d0194ed227e5bf835bc3d84f005c03cb6960",
+  "primary": "hits@5",
+  "minimum_delta": 1,
+  "max_top1_loss": 0
+}

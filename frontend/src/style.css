@@ -1496,3 +1496,15 @@ footer {
   line-height: 1.45;
   margin: 0 22px 6px 26px;
 }
+
+.invest22 {background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:18px;margin:16px 0;overflow-wrap:anywhere}
+.invest22>div {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.invest22>div span {color:var(--accent);background:var(--tint);border-radius:6px;padding:4px 8px}
+.invest22 p,.invest22 small {color:var(--sub);line-height:1.6;display:block}
+.invest22 p[role=note] {color:var(--amber)}
+.invest22 details {padding:12px 0;border-top:1px solid var(--line)}
+.invest22 summary {cursor:pointer;font-weight:600}
+.invest22 li {padding:6px 0}
+.quote22 {padding:12px;background:var(--sunken);margin-top:10px;border-radius:8px}
+.quote22 b {color:var(--accent);margin-right:10px}
+.quote22 pre {white-space:pre-wrap;word-break:break-word;color:var(--fg)}

@@ -79,7 +79,7 @@ async def public(path, local):
         ]:
             hits, route, _ = kit.execute(Action(tool=kind, argument=arg, check="Transport check"))
             print(kind, route, len(hits), "source intervals")
-            if kind == "search" and (route != "mcp" or not hits):
+            if kind == "search" and (route not in {"mcp", "intent+mcp"} or not hits):
                 raise SystemExit("Expected verified local MCP search")
         return
     confirm()
@@ -93,7 +93,7 @@ async def public(path, local):
     if not any(
         e["id"] in cited
         and e["file_path"] == "fastapi/dependencies/utils.py"
-        and "def solve_dependencies(" in e["content"]
+        and "def solve_dependencies(" in result["investigation"]["quotes"][e["id"]]
         for e in result["evidence"]
     ):
         raise SystemExit("The expected definition was not cited. Review the reported evidence.")

@@ -75,3 +75,24 @@ def test_rotation_and_logout(client):
     assert client.get(API, headers={"cookie": f"{hosted.SESSION}={old}"}).status_code == 401
     assert client.post("/logout", headers={"origin": ORIGIN}).status_code == 200
     assert client.get(API, headers={"cookie": f"{hosted.SESSION}={current}"}).status_code == 401
+
+
+def test_showcase_is_static(client):
+    page = client.get("/showcase")
+    assert page.status_code == 200 and "SCRIPTED WALKTHROUGH" in page.text
+    assert "default-src 'none'" in page.headers["content-security-policy"]
+    assert "set-cookie" not in page.headers and "<script" not in page.text
+    assert "max-age" in page.headers["strict-transport-security"]
+    assert "fixture" not in page.text.replace("fixed fixture", "")
+    assert client.head("/showcase").content == b""
+    assert client.get(API).status_code == 401
+    hosted.identity.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    "path", ["/showcase/", "/showcase/api", "/showcase.html", "/showcase-private"]
+)
+def test_public_scope(client, path):
+    assert client.get(path).status_code == 303
+    assert client.post("/showcase", headers={"origin": ORIGIN}).status_code == 403
+    assert client.get("/showcase", headers={"host": "other.invalid"}).status_code == 403

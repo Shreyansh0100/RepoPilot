@@ -27,6 +27,11 @@ for attempt in range(60):
         r = conn.getresponse()
         assert r.status == 401 and r.getheader("Cache-Control") == "no-store", r.status
         assert r.read() == b"Sign in"
+        page=http.client.HTTPConnection("127.0.0.1",8000,timeout=3)
+        page.request("GET","/showcase",headers={"Host":"pilot.example.com"})
+        resp=page.getresponse()
+        assert resp.status==200 and b"PYTHON" in resp.read() and resp.getheader("Content-Security-Policy")
+        page.close()
         break
     except OSError:
         time.sleep(1)

@@ -99,8 +99,8 @@ class Script:
         return schema.model_validate(answer)
 
 
-async def evaluate(task, repo, runner, workspace):
-    provider = Script(task)
+async def evaluate(task, repo, runner, workspace, *, guided=None):
+    provider = guided if guided is not None else Script(task)
     checked = []
 
     async def check(result):
@@ -120,6 +120,7 @@ async def evaluate(task, repo, runner, workspace):
         provider,
         runner=runner,
         recovery=True,
+        iterative=guided is not None,
         search_options={} if workspace else None,
         final_check=check,
     )
@@ -149,7 +150,7 @@ async def evaluate(task, repo, runner, workspace):
     }
     return {
         "task": task.name,
-        "route": "workspace" if workspace else "direct",
+        "route": "iterative" if guided is not None else ("workspace" if workspace else "direct"),
         "commit": repo.commit,
         "failed_checks": [k for k, v in checks.items() if not v],
         "status": result["status"],

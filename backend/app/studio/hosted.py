@@ -15,6 +15,7 @@ from fastapi.responses import PlainTextResponse, RedirectResponse
 
 from app.llm.providers import gemini
 from app.studio.server import create_studio
+from app.studio.showcase import showcase
 
 SESSION = "__Host-pilot"
 FLOW = "__Host-flow"
@@ -77,6 +78,10 @@ def application():
             return deny
         if request.method not in {"GET", "HEAD"} and request.headers.get("origin") != origin:
             return deny
+        if path == "/showcase":
+            if request.method not in {"GET", "HEAD"}:
+                return deny
+            return showcase(request.method == "HEAD")
         if path in {"/login", "/oauth/callback"} and request.method != "GET":
             return deny
         sid = request.cookies.get(SESSION, "")
@@ -145,6 +150,7 @@ def application():
     @web.middleware("http")
     async def protect(request: Request, call_next):
         reply = await call_next(request)
+        reply.headers["Strict-Transport-Security"] = "max-age=86400"
         reply.headers["X-Content-Type-Options"] = "nosniff"
         reply.headers["X-Frame-Options"] = "DENY"
         reply.headers["Cache-Control"] = "no-store"
