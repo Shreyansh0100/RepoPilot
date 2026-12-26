@@ -159,6 +159,7 @@ function Compose({
           if (pending) return;
           submit({
             ...job,
+            target: google && job.source==="github" ? job.target : undefined,
             sandbox: docker && job.sandbox,
             save_public: google && job.persist,
             iterative: google && job.source === "github" && !info?.hosted && !!job.iterative,
@@ -278,6 +279,19 @@ function Compose({
         </label>
         {google && job.source === "github" && (
           <div className="searchModes">
+            <label className="row">
+              <Search /> Targeted Python repair
+              <input type="checkbox" checked={!!job.target} onChange={e=>patch({target:e.target.checked?{path:"",selection:""}:undefined,repairs:Math.min(job.repairs,2),iterative:false,semantic:false,resume:false})}/>
+            </label>
+            {job.target && <>
+              <label>Python file<input required maxLength={300} placeholder="src/sessions.py" value={job.target.path}
+                onChange={e=>patch({target:{...job.target!,path:e.target.value}})}/></label>
+              <label>Function, line range or exact whole lines<textarea required maxLength={3000} rows={3} placeholder="Session.valid or 24-38" value={job.target.selection}
+                onChange={e=>patch({target:{...job.target!,selection:e.target.value}})}/></label>
+              <small>Only this selection can change. Include expected behavior in the issue. Related public code may be sent to Gemini. Review any alternate location before submitting a new run.</small>
+              {job.target.commit && <small>Confirming against commit {job.target.commit.slice(0,10)}</small>}
+            </>}
+            {!job.target && <>
             {!info?.hosted && <>
               <label className="row">
                 <Search /> Investigate Python code
@@ -313,7 +327,7 @@ function Compose({
             <small>
               Cache public code locally and reuse matching successful model
               replies for up to 24 hours. Tests run again.
-            </small>
+            </small></>}
           </div>
         )}
         <label className="row">
@@ -343,7 +357,7 @@ function Compose({
             value={job.repairs}
             onChange={(e) => patch({ repairs: +e.target.value })}
           >
-            {[0, 1, 2, 3].map((n) => (
+            {(job.target ? [0,1,2] : [0, 1, 2, 3]).map((n) => (
               <option key={n}>{n}</option>
             ))}
           </select>
@@ -788,6 +802,18 @@ function App() {
                 </button>
               </section>
             ) : (
+              <>
+              {run?.alternative && <section className="targetNotice">
+                <strong>Review a different location</strong>
+                <p>{run.hint}</p>
+                <code>{run.alternative.path} · lines {run.alternative.selection}</code>
+                <pre>{run.location_quote}</pre>
+                <button type="button" className="outline" onClick={()=>{update({...job,target:run.alternative,consent:false});open("repeat")}}>Review and confirm new target</button>
+                <small> No patch created. Close the form to cancel.</small>
+              </section>}
+              {run?.scope_check && <div className="targetNotice">Selected {run.scope_check.path} · lines {run.scope_check.lo}–{run.scope_check.hi}
+              <small> {run.scope_check.tools.map(([k,t,n])=>k+" / "+t+" ("+n+")").join(" · ")}</small>
+              {run.verification==="unexecuted" && <strong> · Proposed only — tests have not run</strong>}</div>}
               <RunView
                 key={seq}
                 run={run}
@@ -798,7 +824,7 @@ function App() {
                 commit={commit}
                 onNew={() => open("repeat")}
                 stop={() => ctrl.current?.abort()}
-              />
+              /></>
             )
           ) : (
             <>

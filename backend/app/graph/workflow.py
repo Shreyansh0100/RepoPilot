@@ -58,6 +58,7 @@ def build_workflow(
                 raise ValidationError()
             meter.stop_after_tokens = min(meter.stop_after_tokens or 24000, 24000)
             meter.limit = min(meter.limit, 10)
+    target = (search_options or {}).get("target")
     graph = StateGraph(WorkflowState)
 
     def control(state: WorkflowState) -> WorkflowState:
@@ -69,6 +70,10 @@ def build_workflow(
         return state["route"]
 
     async def retrieve(state: WorkflowState) -> WorkflowState:
+        if target:
+            from app.investigation.target import gather
+
+            return await asyncio.to_thread(gather, repo, state, target, budget)
         if iterative:
             from app.investigation.tools import paths
 
@@ -98,6 +103,10 @@ def build_workflow(
         return await asyncio.to_thread(repository_agent.retrieve, state, index, min(budget, 16000))
 
     async def diagnose(state: WorkflowState) -> WorkflowState:
+        if target:
+            from app.investigation.target import check
+
+            return await check(state, provider)
         if iterative:
             from app.investigation.loop import investigate
 

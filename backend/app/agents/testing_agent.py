@@ -19,6 +19,8 @@ def prepare(state: WorkflowState, repo: RepositoryIndex) -> tuple[str, dict[str,
     originals: dict[str, str] = {}
     for edit in state["proposal"]["edits"]:
         source_id = edit["source_id"]
+        if state.get("scope_check") and source_id != 1:
+            raise ValueError("Only the selected range in source 1 is editable.")
         if source_id not in state["finding"]["citations"]:
             raise ValueError("Use a cited source ID.")
         source = sources[source_id]

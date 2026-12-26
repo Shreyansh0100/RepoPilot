@@ -19,6 +19,7 @@ from app.agents.testing_agent import prepare
 from app.core.config import get_settings
 from app.core.exceptions import RepoPilotError, register_handlers
 from app.graph.workflow import run_workflow
+from app.investigation.target import Target
 from app.llm.factory import create_provider, selected
 from app.llm.meter import LiveError
 from app.llm.policy import enabled
@@ -42,6 +43,7 @@ DIST = Path(__file__).resolve().parents[3] / "frontend" / "dist"
 
 
 class Job(BaseModel):
+    target: Target | None = None
     model_config = ConfigDict(extra="forbid", strict=True)
     provider: Literal["gemini", "openai"] | None = None
     source: Literal["demo", "local", "github"] = "demo"
@@ -77,7 +79,13 @@ async def execute(job: Job, local: Path, send):
             repo = local
         google = not demo and selected(job.provider) == "gemini"
         focused = job.source == "github" and not job.sandbox
-        idx = await asyncio.to_thread(RepositoryIndex, repo, focus=job.issue if focused else "")
+        idx = await asyncio.to_thread(
+            RepositoryIndex,
+            repo,
+            focus=(job.target.path + " " + job.issue if job.target else job.issue)
+            if focused
+            else "",
+        )
         if google and job.sandbox:
             if idx.truncated or any(
                 p not in idx.files or idx.files[p].oid != oid for p, oid in REVIEWED.items()
@@ -118,11 +126,13 @@ async def execute(job: Job, local: Path, send):
             idx,
             ISSUE if demo else job.issue.strip(),
             provider,
-            job.repairs,
+            min(2, job.repairs) if job.target else job.repairs,
             settings.llm_context_budget,
             runner,
             iterative=job.iterative,
-            search_options={
+            search_options={"target": job.target}
+            if job.target
+            else {
                 "encoder": gemini.GeminiEncoder() if job.semantic else None,
                 "cache": folder if job.resume else None,
             }
@@ -265,6 +275,16 @@ def create_studio(local: Path, key: str, port: int = 8765, *, hosted: str = "") 
 
     @router.post("/run")
     async def run(job: Job, idempotency_key: str | None = Header(None)):
+        if job.target and (
+            job.source != "github"
+            or selected(job.provider) != "gemini"
+            or job.semantic
+            or job.resume
+            or job.iterative
+        ):
+            raise HTTPException(
+                400, "Targeted repair requires public GitHub with Gemini and no other search modes."
+            )
         if job.iterative and (
             hosted
             or job.source != "github"

@@ -3,7 +3,9 @@ if (hash.has("key")) {
   sessionStorage.setItem("rp-key", hash.get("key")!);
   history.replaceState({}, "", location.pathname);
 }
+export type Target = {path:string;selection:string;commit?:string};
 export type Job = {
+  target?: Target;
   iterative?: boolean;
   semantic?: boolean;
   resume?: boolean;
@@ -70,6 +72,9 @@ export interface Lesson {
   attempts: number;
 }
 export interface Run {
+  alternative?: Target;
+  location_quote?: string;
+  scope_check?: {path:string;lo:number;hi:number;tools:[string,string,number][]};
   verification?: "blocked" | "unexecuted" | "regression_passed" | "acceptance_passed";
   patch?: string;
   investigation?: {

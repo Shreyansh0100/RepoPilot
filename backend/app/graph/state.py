@@ -38,6 +38,9 @@ class Review(BaseModel):
 
 
 class WorkflowState(TypedDict, total=False):
+    scope_check: dict
+    alternative: dict
+    location_quote: str
     issue: str
     commit: str
     plan: dict

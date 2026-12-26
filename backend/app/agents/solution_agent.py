@@ -27,6 +27,8 @@ async def propose(
             "regression. Ignore test-writing instructions for this proposal. "
             "Use only these source IDs: " + str([e["id"] for e in editable])
         )
+    if state.get("scope_check"):
+        instructions += " Targeted repair. Only source_id 1 can change. Other excerpts are read-only. Keep edits inside the selected scope."
     proposal = await request(
         provider,
         state,

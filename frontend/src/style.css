@@ -1508,3 +1508,4 @@ footer {
 .quote22 {padding:12px;background:var(--sunken);margin-top:10px;border-radius:8px}
 .quote22 b {color:var(--accent);margin-right:10px}
 .quote22 pre {white-space:pre-wrap;word-break:break-word;color:var(--fg)}
+.targetNotice{padding:14px 18px;border:1px solid currentColor;border-radius:10px;margin:10px 0;overflow-wrap:anywhere}.targetNotice pre{white-space:pre-wrap}.targetNotice small{display:block;margin:6px 0}
