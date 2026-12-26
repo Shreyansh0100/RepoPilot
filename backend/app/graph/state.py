@@ -64,3 +64,7 @@ class WorkflowState(TypedDict, total=False):
     memory: list[dict]
     usage: dict
     hint: str
+    assessment: dict
+    retry_target: str
+    proposal_keys: list[str]
+    acceptance: dict

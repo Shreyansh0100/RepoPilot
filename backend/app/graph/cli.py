@@ -31,6 +31,9 @@ def main() -> None:
         action="store_true",
         help="Send issue and selected source excerpts to the configured paid model",
     )
+    parser.add_argument(
+        "--recovery", action="store_true", help="Use bounded test-specific repairs and emit assessment"
+    )
     parser.add_argument("--max-repairs", type=int, choices=range(4), default=2)
     parser.add_argument("issue", nargs="?")
     parser.add_argument(
@@ -70,6 +73,7 @@ def main() -> None:
                     args.max_repairs,
                     budget,
                     DockerRunner() if args.sandbox else None,
+                    recovery=args.recovery,
                     store=Store(MemoryConfig()) if args.persist else None,
                     scope=scope_for(
                         args.github.rstrip("/").removesuffix(".git").lower()

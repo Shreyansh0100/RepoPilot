@@ -110,6 +110,7 @@ async def check(
         "evidence",
         "proposal",
         "repair_history",
+        *(("tests",) if state.get("retry_target") == "testing" else ()),
     )
     update: WorkflowState = {"diff": diff, "tests": tests}
     if runner:

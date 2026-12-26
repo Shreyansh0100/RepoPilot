@@ -40,6 +40,7 @@ async def propose(
         "finding",
         "proposal",
         "feedback",
+        *(("verified_test",) if state.get("retry_target") == "solution" else ()),
     )
     return {
         "proposal": proposal,

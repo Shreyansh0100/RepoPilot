@@ -37,12 +37,15 @@ def build_workflow(
     run_id: UUID | None = None,
     notify: Callable[[dict], None] | None = None,
     search_options: dict | None = None,
+    recovery: bool = False,
 ):
     if not 0 <= max_repairs <= 3 or budget < 1:
         raise ValidationError()
     graph = StateGraph(WorkflowState)
 
     def control(state: WorkflowState) -> WorkflowState:
+        if recovery and state["status"] == "running" and state.get("retry_target"):
+            return {"route": state["retry_target"]}
         return supervisor.supervise(state, max_repairs)
 
     def route(state: WorkflowState) -> str:
@@ -73,6 +76,18 @@ def build_workflow(
                 update = {"status": "failed", "error": exc.code, "hint": exc.public_message}
             except SchemaError:
                 update = {"status": "failed", "error": "INVALID_MODEL_OUTPUT"}
+            if recovery:
+                from app.graph.recovery import observe
+
+                observe(
+                    state,
+                    update,
+                    name,
+                    (monotonic() - start) * 1000,
+                    max_repairs,
+                    repo,
+                    runner is not None,
+                )
             if name in {"testing", "reviewer"} and update.get("feedback"):
                 update["repair_history"] = [
                     *state["repair_history"],
@@ -130,11 +145,13 @@ async def run_workflow(
     notify: Callable[[dict], None] | None = None,
     search_options: dict | None = None,
     final_check=None,
+    recovery: bool = False,
 ) -> WorkflowState:
     if not issue.strip() or len(issue) > 500:
         raise ValidationError()
     if not 0 <= max_repairs <= 3 or budget < 1 or (store and not scope):
         raise ValidationError()
+    started = monotonic()
     initial: WorkflowState = {
         "issue": issue,
         "commit": repo.commit,
@@ -157,11 +174,26 @@ async def run_workflow(
         initial["run_id"] = str(run_id)
     try:
         graph = build_workflow(
-            repo, provider, max_repairs, budget, runner, store, run_id, notify, search_options
+            repo,
+            provider,
+            max_repairs,
+            budget,
+            runner,
+            store,
+            run_id,
+            notify,
+            search_options,
+            recovery,
         )
         result = await graph.ainvoke(initial, config={"recursion_limit": 40})
         if final_check and result["status"] == "proposal_ready":
             await final_check(result)
+            if recovery and result.get("acceptance") != {
+                "baseline": "failed",
+                "candidate": "passed",
+            }:
+                result.update(status="needs_human_review", hint="Independent acceptance failed.")
+                result["assessment"]["acceptance_failed"] = True
     except (Exception, asyncio.CancelledError):
         if store and run_id:
             await asyncio.to_thread(
@@ -175,4 +207,8 @@ async def run_workflow(
     meter = getattr(provider, "meter", None)
     if meter is not None:
         result["usage"] = meter.report()
+    if recovery:
+        from app.graph.recovery import finish
+
+        finish(result, (monotonic() - started) * 1000)
     return result
